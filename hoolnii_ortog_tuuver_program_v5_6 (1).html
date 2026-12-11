@@ -1,0 +1,2857 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Хоолны Өртөг, Орц Норм & Түүхий Эд Тооцоолуур (v5.6)</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-light: #2563eb;
+    --primary-bg: #eff6ff;
+    --accent: #0f766e;
+    --accent-bg: #f0fdfa;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+    --danger: #b91c1c;
+    --danger-bg: #fef2f2;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  header {
+    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+    color: #fff;
+    padding: 18px 24px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+  }
+  .header-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+  header p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    opacity: 0.9;
+  }
+  .save-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(16, 185, 129, 0.22);
+    border: 1px solid rgba(167, 243, 208, 0.5);
+    color: #ecfdf5;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 18px 24px 48px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary { background: var(--primary-light); color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-success { background: #059669; color: #fff; }
+  .btn-success:hover { background: #047857; }
+  .btn-white { background: #fff; color: var(--primary); border-color: rgba(255,255,255,0.4); }
+  .btn-white:hover { background: #f1f5f9; }
+  .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+  .btn-outline:hover { background: #f1f5f9; }
+  .btn-danger-outline { background: #fff; color: var(--danger); border-color: #fecaca; }
+  .btn-danger-outline:hover { background: var(--danger-bg); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+
+  .top-panel {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) {
+    .top-panel { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  .upload-zone {
+    border: 2px dashed #93c5fd;
+    background: var(--primary-bg);
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .upload-zone:hover, .upload-zone.dragover {
+    border-color: var(--primary-light);
+    background: #dbeafe;
+  }
+  .upload-zone strong {
+    display: block;
+    font-size: 15px;
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+  .upload-zone span {
+    font-size: 12.5px;
+    color: #334155;
+  }
+  .import-mode-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    font-size: 12.5px;
+  }
+  .import-mode-bar label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    font-weight: 600;
+    color: #1e293b;
+  }
+  .settings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 13.5px;
+    color: var(--text);
+    background: #fff;
+  }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+
+  .history-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  .history-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+  }
+  .history-select {
+    padding: 7px 12px;
+    border: 1.5px solid #93c5fd;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--primary);
+    background: #eff6ff;
+    min-width: 280px;
+    max-width: 100%;
+  }
+  .history-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+    width: 100%;
+  }
+  .hist-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .hist-chip:hover {
+    background: #e2e8f0;
+  }
+  .hist-chip.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .hist-chip .del-x {
+    opacity: 0.7;
+    font-size: 11px;
+    padding: 0 3px;
+    border-radius: 50%;
+  }
+  .hist-chip .del-x:hover {
+    opacity: 1;
+    background: rgba(239, 68, 68, 0.25);
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 1100px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 15px;
+  }
+  .kpi .kpi-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .kpi .kpi-val {
+    font-size: 20px;
+    font-weight: 800;
+    margin-top: 4px;
+    color: var(--text);
+  }
+  .kpi .kpi-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .kpi.blue .kpi-val { color: var(--primary-light); }
+  .kpi.teal .kpi-val { color: var(--accent); }
+  .kpi.amber .kpi-val { color: var(--warn); }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 16px;
+    padding-bottom: 0;
+  }
+  .tab-btn {
+    padding: 10px 16px;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab-btn.active {
+    color: var(--primary-light);
+    border-bottom-color: var(--primary-light);
+  }
+  .badge {
+    background: #e2e8f0;
+    color: #334155;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .tab-btn.active .badge {
+    background: #dbeafe;
+    color: var(--primary);
+  }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .toolbar-left, .toolbar-right {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .search-input {
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    min-width: 240px;
+    font-size: 13.5px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    max-height: 68vh;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #1e3a8a;
+    color: #fff;
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 10px;
+    border-bottom: 1px solid #1e40af;
+    white-space: nowrap;
+  }
+  thead th.num, tbody td.num, tfoot td.num { text-align: right; }
+  thead th.center, tbody td.center { text-align: center; }
+  tbody tr {
+    border-bottom: 1px solid #f1f5f9;
+  }
+  tbody tr:hover {
+    background: #f8fafc;
+  }
+  tbody tr.has-qty {
+    background: #f0fdf4;
+  }
+  tbody tr.has-qty:hover {
+    background: #dcfce7;
+  }
+  tbody tr.neg-bal {
+    background: #fef2f2;
+  }
+  tbody tr.neg-bal:hover {
+    background: #fee2e2;
+  }
+  tbody td {
+    padding: 7px 10px;
+    vertical-align: middle;
+  }
+  tfoot tr {
+    background: #f1f5f9;
+  }
+  tfoot td {
+    font-weight: 700;
+    padding: 9px 10px;
+    border-top: 1px solid #cbd5e1;
+  }
+  tfoot tr.summary-highlight td {
+    background: #e2e8f0;
+    border-top: 2px solid #94a3b8;
+  }
+  .qty-input, .price-input {
+    width: 88px;
+    padding: 5px 7px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    text-align: right;
+    font-size: 13px;
+    font-weight: 600;
+    background: #fff;
+  }
+  .unit-select {
+    padding: 5px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .qty-input:focus, .price-input:focus, .unit-select:focus {
+    outline: none;
+    border-color: var(--primary-light);
+    background: #eff6ff;
+  }
+  .branch-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .br-lpts { background: #dbeafe; color: #1e40af; }
+  .br-tov { background: #fef3c7; color: #92400e; }
+  .br-rest { background: #f3e8ff; color: #6b21a8; }
+  .br-custom { background: #dcfce7; color: #166534; }
+  .custom-tag {
+    display: inline-block;
+    background: #e0e7ff;
+    color: #3730a3;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .alert {
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .alert-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; }
+  .alert-warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+  .alert-success { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 50;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 12px;
+    max-width: 860px;
+    width: 100%;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+  }
+  .modal-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-header h3 { margin: 0; font-size: 16px; }
+  .modal-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+  }
+  .modal-footer {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .form-row-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 640px) {
+    .form-row-grid { grid-template-columns: 1fr; }
+  }
+  .quick-add-box {
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 10px;
+  }
+  .inv-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 900px) {
+    .inv-kpi-strip { grid-template-columns: repeat(2, 1fr); }
+  }
+  .inv-mini-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 12px;
+  }
+  .inv-mini-card .lbl {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .inv-mini-card .val {
+    font-size: 16.5px;
+    font-weight: 800;
+    margin-top: 3px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <h1>ХООЛНЫ ӨРТӨГ, ОРЦ НОРМ & ТҮҮХИЙ ЭДИЙН ТООЦООНЫ ПРОГРАМ</h1>
+        <span class="save-badge" id="saveStatusBadge">💾 Автомат хадгалалт идэвхтэй</span>
+      </div>
+      <p>Шинэ хоолны жор, түүхий эд нэмэх, орлого/зарлага/эцсийн үлдэгдэл тооцоолох болон Excel файл оруулж хадгалах систем</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-white" onclick="openNewDishModal()" title="Шинэ хоол болон түүний орц нормыг гараар үүсгэх">➕ Шинэ хоолны жор нэмэх</button>
+      <button class="btn btn-white" onclick="openNewIngredientModal()" title="Шинэ түүхий эд (материал) санд нэмэх">🥩 Шинэ түүхий эд нэмэх</button>
+      <button class="btn btn-white" onclick="exportBackupFile()" title="Бүх түүх, шинэ хоол болон үнийн өөрчлөлтийг файл болгож хадгалах">💾 Бүх нөөц татах</button>
+      <button class="btn btn-white" onclick="document.getElementById('backupInput').click()" title="Өмнө хадгалсан нөөц файлаа сэргээх">📂 Нөөц сэргээх</button>
+      <input type="file" id="backupInput" accept=".json" style="display:none" onchange="importBackupFile(event)">
+      <button class="btn btn-white" onclick="downloadSampleTemplate()">📥 Хоосон түүвэр загвар</button>
+      <button class="btn btn-success" onclick="exportFullExcel()">📊 Тайлан Excel татах</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- SAVED FILES HISTORY BAR -->
+  <div class="history-bar">
+    <div class="history-left">
+      <span style="font-weight:700; color:var(--primary); font-size:13.5px; white-space:nowrap;">🗂️ Хадгалсан түүврүүд:</span>
+      <select id="historySelect" class="history-select" onchange="switchHistorySnapshot(this.value)">
+        <option value="">-- Одоогийн ажлын талбар --</option>
+      </select>
+      <button class="btn btn-sm btn-outline" onclick="saveCurrentAsSnapshotPrompt()" title="Одоогийн порцын тооцоог нэр өгч хадгалах">➕ Одоогийнхыг нэрлэж хадгалах</button>
+      <button class="btn btn-sm btn-outline" onclick="renameActiveSnapshot()" id="btnRenameSnap" style="display:none;">✏️ Нэр засах</button>
+      <button class="btn btn-sm btn-danger-outline" onclick="deleteActiveSnapshot()" id="btnDeleteSnap" style="display:none;">🗑️ Устгах</button>
+      <button class="btn btn-sm btn-primary" onclick="openMergeModal()" id="btnOpenMerge" style="display:none;">➕➕ Олон түүвэр нэгтгэх</button>
+    </div>
+    <div style="font-size:12px; color:var(--muted);" id="historyCountLabel">Нийт 0 файл хадгалагдсан</div>
+    <div class="history-chips" id="historyChips"></div>
+  </div>
+
+  <!-- Top Panel: Excel Import + Overhead Settings -->
+  <div class="top-panel">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+        <span style="font-weight:700; font-size:14.5px; color:var(--primary);">1. Хоолны түүвэр Excel файл оруулах (.xlsx, .xls, .csv)</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-outline" onclick="loadSavedSampleCounts()">Жишээ порц ачаалах</button>
+          <button class="btn btn-sm btn-danger-outline" onclick="clearAllCounts()">Порц 0 болгох</button>
+          <button class="btn btn-sm btn-danger-outline" onclick="resetAllSavedData()" title="Хадгалсан бүх өгөгдлийг устгаж анхны төлөвт оруулах">🗑️ Бүх түүх цэвэрлэх</button>
+        </div>
+      </div>
+
+      <div class="import-mode-bar">
+        <span style="color:var(--muted); font-weight:600;">Файл оруулах горим:</span>
+        <label>
+          <input type="radio" name="importActionMode" value="new" checked>
+          🆕 Шинэ түүвэр болгож хадгалах (Өмнөх түүвэр түүхэнд хэвээр үлдэнэ)
+        </label>
+        <label>
+          <input type="radio" name="importActionMode" value="append">
+          ➕ Одоогийн түүвэр дээр нэмж тооцох (Нийлбэр гаргах)
+        </label>
+      </div>
+
+      <div class="upload-zone" id="dropZone" onclick="document.getElementById('excelInput').click()">
+        <strong>📂 Энд дарж эсвэл Excel файлаа чирж оруулна уу</strong>
+        <span>Оруулсан файл бүрийг автоматаар нэр, огноогоор нь хадгална — дээд талын «🗂️ Хадгалсан түүврүүд» хэсгээс хүссэн үедээ буцааж харна</span>
+        <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleFileUpload(event)">
+      </div>
+      <div id="importStatus" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700; font-size:14.5px; color:var(--primary); margin-bottom:6px;">2. Өртөг тооцооллын тохиргоо & Шүүлтүүр</div>
+      <div class="settings-grid">
+        <div class="field">
+          <label>Нэмэгдэл зардлын коэффициент (%)</label>
+          <input type="number" id="overheadPct" value="60" min="0" max="500" step="1" onchange="recalculateAll()">
+        </div>
+        <div class="field">
+          <label>Салбар / Хэсгээр шүүх</label>
+          <select id="branchFilter" onchange="renderCurrentTab()">
+            <option value="ALL">Бүх салбар (237 хоол)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Файлд нэр таарахгүй бол яах вэ?</label>
+          <select id="matchMode" onchange="saveStateToStorage()">
+            <option value="smart">Ухаалаг танилт (Яг таарах + Төстэй нэр)</option>
+            <option value="exact">Зөвхөн яг ижил нэрээр</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Харагдах горим</label>
+          <select id="onlyActiveFilter" onchange="renderCurrentTab()">
+            <option value="ALL">Бүх хоолыг харуулах</option>
+            <option value="ACTIVE">Зөвхөн порц орсон хоолууд</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI Summary -->
+  <div class="kpi-grid">
+    <div class="kpi blue">
+      <div class="kpi-label">Нийт борлуулсан порц</div>
+      <div class="kpi-val" id="kpiPortz">0</div>
+      <div class="kpi-sub" id="kpiActiveDishes">0 төрлийн хоол сонгогдсон</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Нийт түүхий эдийн зардал</div>
+      <div class="kpi-val" id="kpiMatCost">0 ₮</div>
+      <div class="kpi-sub">Цэвэр орц нормын дагуу</div>
+    </div>
+    <div class="kpi amber">
+      <div class="kpi-label">Нэмэгдэл зардал (<span id="kpiOverheadLabel">60%</span>)</div>
+      <div class="kpi-val" id="kpiOverheadCost">0 ₮</div>
+      <div class="kpi-sub">Үйлдвэрлэл, ашиглалтын зардал</div>
+    </div>
+    <div class="kpi teal">
+      <div class="kpi-label">Нийт өөрийн өртөг (ББӨ)</div>
+      <div class="kpi-val" id="kpiTotalCost">0 ₮</div>
+      <div class="kpi-sub">Материал + Нэмэгдэл зардал</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Нийт борлуулалт / Ашиг</div>
+      <div class="kpi-val" id="kpiSales">0 ₮</div>
+      <div class="kpi-sub" id="kpiProfit">Цэвэр зөрүү: 0 ₮</div>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="tab-tuuver" onclick="switchTab('tab-tuuver', this)">
+      🍽️ Хоолны түүвэр & Өртөг <span class="badge" id="badgeDishes">237</span>
+    </button>
+    <button class="tab-btn" data-tab="tab-ingredients" onclick="switchTab('tab-ingredients', this)">
+      🥩 Нийт түүхий эдийн тайлан <span class="badge" id="badgeIngs">0</span>
+    </button>
+    <button class="tab-btn" data-tab="tab-prices" onclick="switchTab('tab-prices', this)">
+      💰 Түүхий эдийн нэгж үнэ & Сан <span class="badge" id="badgeAllIngs">0</span>
+    </button>
+    <button class="tab-btn" data-tab="tab-unmatched" onclick="switchTab('tab-unmatched', this)" id="tabUnmatchedBtn" style="display:none;">
+      ⚠️ Танигдаагүй мөрүүд <span class="badge" id="badgeUnmatched" style="background:#fee2e2;color:#991b1b;">0</span>
+    </button>
+  </div>
+
+  <!-- TAB 1: DISHES & COSTING -->
+  <div class="tab-pane active" id="tab-tuuver">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <input type="text" class="search-input" id="searchDish" placeholder="🔍 Хоолны нэрээр хайх..." oninput="renderDishesTable()">
+        <button class="btn btn-sm btn-primary" onclick="openNewDishModal()">➕ Шинэ хоолны жор нэмэх</button>
+      </div>
+      <div class="toolbar-right">
+        <span style="font-size:12.5px; color:var(--muted);" id="activeWorkspaceNote">* Бүх өөрчлөлт идэвхтэй түүвэр дээр автоматаар хадгалагдана</span>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="center">№</th>
+            <th class="center">Салбар</th>
+            <th>Хоолны нэр</th>
+            <th class="num">Гарц (гр)</th>
+            <th class="num">1 порц материал (₮)</th>
+            <th class="num">Нэмэгдэл зардал (₮)</th>
+            <th class="num">1 порц өртөг (₮)</th>
+            <th class="num">Худалдах үнэ (₮)</th>
+            <th class="num">Порцын тоо</th>
+            <th class="num">Нийт материал (₮)</th>
+            <th class="num">Нийт өртөг (₮)</th>
+            <th class="num">Нийт борлуулалт (₮)</th>
+            <th class="center">Орц / Үйлдэл</th>
+          </tr>
+        </thead>
+        <tbody id="dishesTbody"></tbody>
+        <tfoot id="dishesTfoot"></tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 2: AGGREGATED RAW MATERIALS REPORT (WITH ORLOGO, ZARLAGA, ETSSIIN ULDEGDEL) -->
+  <div class="tab-pane" id="tab-ingredients">
+    <div class="inv-kpi-strip" id="invSummaryStrip">
+      <div class="inv-mini-card">
+        <div class="lbl">Нийт эхний үлдэгдэл</div>
+        <div class="val" id="invKpiBeg" style="color:#334155;">0 ₮</div>
+      </div>
+      <div class="inv-mini-card">
+        <div class="lbl">Нийт орлого (Орсон)</div>
+        <div class="val" id="invKpiIn" style="color:#059669;">0 ₮</div>
+      </div>
+      <div class="inv-mini-card">
+        <div class="lbl">Нийт зарлага (Зарцуулсан)</div>
+        <div class="val" id="invKpiOut" style="color:#1e3a8a;">0 ₮</div>
+      </div>
+      <div class="inv-mini-card">
+        <div class="lbl">Нийт эцсийн үлдэгдэл</div>
+        <div class="val" id="invKpiEnd" style="color:#0f766e;">0 ₮</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <input type="text" class="search-input" id="searchIngReport" placeholder="🔍 Түүхий эдийн нэрээр хайх..." oninput="renderIngReportTable()">
+        <label style="font-size:13px; display:flex; align-items:center; gap:5px; cursor:pointer;">
+          <input type="checkbox" id="hideZeroIng" checked onchange="renderIngReportTable()"> Зөвхөн хөдөлгөөнтэй / үлдэгдэлтэй түүхий эдийг харуулах
+        </label>
+      </div>
+      <div class="toolbar-right">
+        <button class="btn btn-sm btn-outline" onclick="clearIngMovements()" title="Бүх эхний үлдэгдэл болон орлогын тоог 0 болгох">🔄 Орлого / Үлдэгдэл 0 болгох</button>
+        <button class="btn btn-sm btn-success" onclick="exportFullExcel()">📥 Түүхий эдийн тайлан татах</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="center">№</th>
+            <th>Түүхий эдийн нэр</th>
+            <th class="center">Нэгж</th>
+            <th class="num">Нэгж үнэ (₮)</th>
+            <th class="num">Эхний үлдэгдэл</th>
+            <th class="num">Орлого (тоо)</th>
+            <th class="num">Орлого дүн (₮)</th>
+            <th class="num">Зарлага (гр / мл / ш)</th>
+            <th class="num">Зарлага (кг / л / ш)</th>
+            <th class="num">Зарлага дүн (₮)</th>
+            <th class="num">Эцсийн үлдэгдэл</th>
+            <th class="num">Эцсийн үлдэгдэл (₮)</th>
+            <th class="num">Эзлэх %</th>
+          </tr>
+        </thead>
+        <tbody id="ingReportTbody"></tbody>
+        <tfoot id="ingReportTfoot"></tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 3: EDIT RAW MATERIAL UNIT PRICES -->
+  <div class="tab-pane" id="tab-prices">
+    <div class="alert alert-info">
+      <span>💡 Түүхий эдийн хэмжих нэгж (ширхэг, кг, литр) болон нэгж үнийг (₮) энд шинэчлэхэд бүх хоолны материалын зардал болон өртөг тэр дороо шинэчлэгдэж, автоматаар хадгалагдана. Мөн шинэ түүхий эд нэмэх боломжтой.</span>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-sm btn-success" onclick="openNewIngredientModal()">➕ Шинэ түүхий эд нэмэх</button>
+        <button class="btn btn-sm btn-primary" onclick="resetDefaultPrices()">Анхны үнэ сэргээх</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <input type="text" class="search-input" id="searchPriceIng" placeholder="🔍 Түүхий эд хайх..." oninput="renderPricesTable()">
+        <label style="font-size:13px; display:flex; align-items:center; gap:5px; cursor:pointer;">
+          <input type="checkbox" id="onlyZeroPrice" onchange="renderPricesTable()"> Зөвхөн 0 ₮ үнэтэйг шүүх
+        </label>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="center">№</th>
+            <th>Түүхий эдийн нэр</th>
+            <th class="center">Хэмжих нэгж</th>
+            <th class="num">Нэгж үнэ (₮)</th>
+            <th class="center">Хэдэн хоолонд ордог</th>
+            <th class="center">Үйлдэл</th>
+          </tr>
+        </thead>
+        <tbody id="pricesTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 4: UNMATCHED ROWS FROM UPLOADED EXCEL -->
+  <div class="tab-pane" id="tab-unmatched">
+    <div class="alert alert-warn">
+      <span>Оруулсан Excel файл дотроос орц нормын санд нэр нь таараагүй мөрүүд доор харагдаж байна. Та харгалзах хоолыг сонгоод «Нэмэх» дарах эсвэл шинэ хоолоор шууд бүртгэх боломжтой.</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Файлын мөр</th>
+            <th>Файлд бичигдсэн хоолны нэр</th>
+            <th>Салбар</th>
+            <th class="num">Порцын тоо</th>
+            <th>Орц нормын сангаас харгалзуулах</th>
+            <th class="center">Үйлдэл</th>
+          </tr>
+        </thead>
+        <tbody id="unmatchedTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- RECIPE INSPECTION & EDIT MODAL -->
+<div class="modal-backdrop" id="recipeModal" onclick="if(event.target===this) closeRecipeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Хоолны орц норм</h3>
+      <button class="btn btn-sm btn-outline" onclick="closeRecipeModal()">✕ Хаах</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="closeRecipeModal()">Болсон</button>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE NEW DISH / RECIPE MODAL -->
+<div class="modal-backdrop" id="newDishModal" onclick="if(event.target===this) closeNewDishModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>➕ Шинэ хоолны жор (орц норм) нэмэх</h3>
+      <button class="btn btn-sm btn-outline" onclick="closeNewDishModal()">✕ Хаах</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row-grid">
+        <div class="field">
+          <label>Салбар / Хэсэг *</label>
+          <input type="text" id="newDishBranch" list="branchSuggestions" placeholder="Жишээ: ЛПЦ, Төв, Ресторан">
+          <datalist id="branchSuggestions">
+            <option value="ЛПЦ">
+            <option value="Төв">
+            <option value="Ресторан">
+          </datalist>
+        </div>
+        <div class="field">
+          <label>Шинэ хоолны нэр *</label>
+          <input type="text" id="newDishName" placeholder="Жишээ: Үхрийн шарсан махтай шөл">
+        </div>
+        <div class="field">
+          <label>Худалдах үнэ (₮)</label>
+          <input type="number" id="newDishSellPrice" value="0" min="0" step="100">
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+        <span style="font-weight:700; color:var(--primary); font-size:13.5px;">1 порцын орц норм:</span>
+        <button type="button" class="btn btn-sm btn-outline" onclick="toggleQuickIngInNewDish()">🥩 Жагсаалтад байхгүй шинэ түүхий эд үүсгэх</button>
+      </div>
+
+      <div id="quickIngInNewDishBox" class="quick-add-box" style="display:none; margin-bottom:12px;">
+        <div style="font-weight:700; font-size:12.5px; color:#0f766e; margin-bottom:6px;">Шинэ түүхий эд санд нэмэх (шууд орцонд орно):</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <input type="text" id="quickIngName" placeholder="Түүхий эдийн нэр" style="flex:1.5; min-width:160px; padding:6px 9px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+          <select id="quickIngUnit" style="padding:6px 9px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+            <option value="кг">кг (орцонд: гр)</option>
+            <option value="л">литр (орцонд: мл)</option>
+            <option value="ш">ширхэг (орцонд: ш)</option>
+          </select>
+          <input type="number" id="quickIngPrice" placeholder="1 нэгжийн үнэ (₮)" min="0" step="100" style="width:140px; padding:6px 9px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+          <button type="button" class="btn btn-sm btn-success" onclick="createQuickIngredientForNewDish()">Санд нэмэх</button>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #e2e8f0;">
+        <select id="draftDishIngSelect" style="flex:1; min-width:220px; padding:7px 10px; border:1px solid #cbd5e1; border-radius:7px; font-size:13px;"></select>
+        <input type="number" id="draftDishQtyInput" placeholder="Орцын хэмжээ (гр / мл / ш)" min="0" step="0.1" style="width:185px; padding:7px 10px; border:1px solid #cbd5e1; border-radius:7px; font-size:13px;">
+        <button type="button" class="btn btn-sm btn-primary" onclick="addDraftDishItem()">+ Орц нэмэх</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th class="center">№</th>
+            <th>Түүхий эдийн нэр</th>
+            <th class="center">Нэгж</th>
+            <th class="num">Цэвэр орц</th>
+            <th class="num">Нэгж үнэ (₮)</th>
+            <th class="num">Дүн (₮)</th>
+            <th class="center">Устгах</th>
+          </tr>
+        </thead>
+        <tbody id="draftDishItemsTbody"></tbody>
+      </table>
+
+      <div id="draftDishSummary" style="margin-top:12px; display:flex; gap:18px; flex-wrap:wrap; background:#eff6ff; padding:10px 14px; border-radius:8px; border:1px solid #bfdbfe; font-size:13px;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeNewDishModal()">Болих</button>
+      <button class="btn btn-success" onclick="saveNewDish()">✅ Шинэ хоол хадгалах</button>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE NEW RAW MATERIAL MODAL -->
+<div class="modal-backdrop" id="newIngModal" onclick="if(event.target===this) closeNewIngredientModal()">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-header">
+      <h3>🥩 Шинэ түүхий эд (материал) нэмэх</h3>
+      <button class="btn btn-sm btn-outline" onclick="closeNewIngredientModal()">✕ Хаах</button>
+    </div>
+    <div class="modal-body">
+      <div class="field" style="margin-bottom:12px;">
+        <label>Түүхий эдийн нэр *</label>
+        <input type="text" id="standaloneIngName" placeholder="Жишээ: Адууны мах, Цөцгий, Чиа үр...">
+      </div>
+      <div class="settings-grid">
+        <div class="field">
+          <label>Хэмжих нэгж *</label>
+          <select id="standaloneIngUnit">
+            <option value="кг">кг (орцонд граммаар тооцно)</option>
+            <option value="л">литр (орцонд миллилитрээр тооцно)</option>
+            <option value="ш">ширхэг (орцонд ширхгээр тооцно)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>1 нэгжийн үнэ (₮)</label>
+          <input type="number" id="standaloneIngPrice" value="0" min="0" step="100">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeNewIngredientModal()">Болих</button>
+      <button class="btn btn-success" onclick="saveStandaloneIngredient()">✅ Хадгалах</button>
+    </div>
+  </div>
+</div>
+
+<!-- MERGE SNAPSHOTS MODAL -->
+<div class="modal-backdrop" id="mergeModal" onclick="if(event.target===this) closeMergeModal()">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <h3>➕➕ Хадгалсан олон түүврийг нэгтгэх</h3>
+      <button class="btn btn-sm btn-outline" onclick="closeMergeModal()">✕ Хаах</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-top:0; color:#334155; font-size:13px;">Нэгтгэх файлуудаа сонгоно уу (жишээ нь 7 хоног эсвэл сарын өдрүүдийн түүврийг нийлүүлж нийт түүхий эдийн зарцуулалт гаргах):</p>
+      <div id="mergeChecklist" style="display:flex; flex-direction:column; gap:8px; max-height:300px; overflow-y:auto; margin-bottom:14px;"></div>
+      <div class="field">
+        <label>Нэгтгэсэн шинэ түүврийн нэр</label>
+        <input type="text" id="mergedSnapshotName" placeholder="Жишээ: 12-р сарын 1-10 нэгдсэн түүвэр">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeMergeModal()">Болих</button>
+      <button class="btn btn-primary" onclick="executeMergeSnapshots()">Нэгтгэж хадгалах</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "hoolnii_ortog_tuuver_state_v2";
+const LEGACY_STORAGE_KEY = "hoolnii_ortog_tuuver_state_v1";
+
+const DB = {"ings":[["шулсан мах","кг / л",11000.0],["Үхрийн ястай мах","кг / л",0.0],["Тэмээний мах","кг / л",0.0],["Хонины ястай мах","кг / л",0.0],["Туна","кг / л",0.0],["Гахайн мах","кг / л",12000.0],["Хэл","кг / л",0.0],["Элэг","кг / л",5000.0],["Зүрх","кг / л",5000.0],["Бөөр","кг / л",5000.0],["Уушиг","кг / л",5000.0],["Гїзээ","кг / л",6000.0],["Тахианы гуя","кг / л",8000.0],["Тахианы цээж мах","кг / л",9000.0],["Зайдас","кг / л",8000.0],["хиам","кг / л",9000.0],["Банш","кг / л",0.0],["Эко бууз","ш",0.0],["Мантуун бууз","ш",0.0],["Хуушуур","кг / л",0.0],["Чиз мах","ш",0.0],["Люля","ш",0.0],["котлет","ш",0.0],["Бифштекс  мах","кг / л",0.0],["Шөл б/мах","кг / л",0.0],["Тефтель","ш",11000.0],["Бөөрөнхий мах соустай","ш",0.0],["дээд гурил","кг / л",0.0],["1-р гурил","кг / л",1300.0],["Хэрчсэн гурил","кг / л",2000.0],["Пүнтүүз","кг / л",4000.0],["Цагаан будаа","кг / л",2500.0],["Гурвалжин будаа","кг / л",3600.0],["Хөц будаа","кг / л",2500.0],["Єндєг","кг / л",7820.0],["хар түрс","кг / л",0.0],["улаан түрс","кг / л",0.0],["Элсэн чихэр","кг / л",1600.0],["Элсэн чихэр ширхэгийн","ш",0.0],["Аарц","кг / л",4500.0],["Чацаргана","кг / л",8000.0],["Сүү","кг / л",2500.0],["Чиз булочка","ш",0.0],["Сэндвич талх","ш",0.0],["Дарницки талх","ш",0.0],["Далайн байцаа","кг / л",20000.0],["Кембабны далайн байцаа","кг / л",20000.0],["Кембабны шар лууван","кг / л",0.0],["тємс","кг / л",1200.0],["байцаа","кг / л",1500.0],["Шар лууван","кг / л",1500.0],["Хүрэн манжин","кг / л",2500.0],["Сонгино","кг / л",1500.0],["Ногоон сонгино","кг / л",5000.0],["ягаан со","кг / л",0.0],["Сармис","кг / л",8000.0],["Давсалсан огурцы","кг / л",10300.0],["Ногоон огурцы","кг / л",5000.0],["помидор","кг / л",5000.0],["Чинжїї","кг / л",5000.0],["Юцай","кг / л",5000.0],["Хаш","кг / л",5000.0],["Хулуу","кг / л",5000.0],["Брокли","кг / л",0.0],["Салат навч","кг / л",5000.0],["Яншуй","кг / л",5000.0],["Бууцай","кг / л",5000.0],["Броккли ногоон","кг / л",0.0],["Юцай (BW)","кг / л",0.0],["Эрдэнэ шиш","кг / л",0.0],["Вандуй","кг / л",5600.0],["Сыр","кг / л",17500.0],["Сыр түрхдэг","кг / л",0.0],["Ургамлын тос","кг / л",3500.0],["масло","кг / л",3500.0],["Гүнжидийн тос","кг / л",8000.0],["Давс","кг / л",1000.0],["Сухар","кг / л",2500.0],["перц","кг / л",15000.0],["лимоны хїчил","кг / л",10000.0],["Хуурай амтлагч","кг / л",0.0],["Лаврын навч","кг / л",20000.0],["Дошида","кг / л",15000.0],["Барбикю  соус","кг / л",0.0],["Соус үхэр","кг / л",0.0],["Соус булгуги","кг / л",0.0],["Соус үхэр (CO)","кг / л",0.0],["Соус соёо","кг / л",0.0],["Соус трияки","кг / л",0.0],["Соус иогурт","кг / л",0.0],["лаазалсан томат","кг / л",0.0],["Кетчуп","кг / л",3500.0],["Майонез","кг / л",6500.0],["Гич","кг / л",12000.0],["Гучу жан","кг / л",10000.0],["Гүнжидийн үр","кг / л",10000.0],["Тахиа амтлагч","кг / л",15000.0],["Хүрэн цуу","кг / л",7000.0],["Крахмал","кг / л",4000.0],["Дрож","кг / л",12000.0],["Пирожин","ш",0.0],["Рулет","ш",0.0],["ЖҮРЖ","кг / л",0.0],["Талх","ш",2000.0],["Луугийн нүд  /улаан/","кг / л",0.0],["Луугийн нүд  /цагаан/","кг / л",0.0],["Тарвас","кг / л",0.0],["Амтат гуа","кг / л",0.0],["Хар усан үзэм","кг / л",0.0],["Ногоон усан үзэм","кг / л",0.0],["Гүзээлзгэнэ","кг / л",0.0],["Жүрж","кг / л",0.0],["Чанамал","кг / л",0.0],["Чихэр","кг / л",1600.0],["цай","кг / л",0.0],["жигнэмэг","кг / л",0.0],["Зөгийн бал","кг / л",5000.0],["Кофе","кг / л",0.0],["Цэвэр ус","кг / л",0.0],["Ундаа","кг / л",0.0],["Жүүс","кг / л",0.0],["улаан чавга","кг / л",8000.0],["1 удаагийн аяга","ш",300.0],["Талх булочка","ш",0.0]],"dishes":[[1,"ЛПЦ","Каш",0.0,0.0,[]],[2,"ЛПЦ","Битүү шөл",0.0,0.0,[[52,5.0,"гр",1500.0],[53,5.0,"гр",5000.0],[55,2.0,"гр",8000.0],[76,2.0,"гр",1000.0]]],[3,"ЛПЦ","Дүпү шөл",0.0,0.0,[[45,5.0,"гр",20000.0],[52,2.0,"гр",1500.0],[53,2.0,"гр",5000.0],[55,2.0,"гр",8000.0],[63,2.0,"гр",0.0],[76,3.0,"гр",1000.0]]],[4,"ЛПЦ","Бантан",0.0,0.0,[[0,80.0,"гр",11000.0],[28,80.0,"гр",1300.0],[50,20.0,"гр",1500.0],[53,5.0,"гр",5000.0],[76,1.0,"гр",1000.0]]],[5,"ЛПЦ","Хуйцаа бэлэн махтай",8300.0,87.0,[[0,80.0,"гр",11000.0],[3,20.0,"гр",0.0],[24,90.0,"гр",0.0],[30,20.0,"гр",4000.0],[48,150.0,"гр",1200.0],[49,60.0,"гр",1500.0],[50,20.0,"гр",1500.0],[52,15.0,"гр",1500.0],[55,2.0,"гр",8000.0],[73,20.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,1.0,"гр",15000.0],[81,0.1,"гр",20000.0],[82,0.5,"гр",15000.0],[94,0.1,"гр",10000.0],[98,5.0,"гр",4000.0]]],[6,"ЛПЦ","Хуйцаа хийсэн махтай",0.0,0.0,[[0,120.0,"гр",11000.0],[30,20.0,"гр",4000.0],[34,3.0,"гр",7820.0],[41,5.0,"гр",2500.0],[48,150.0,"гр",1200.0],[49,60.0,"гр",1500.0],[50,20.0,"гр",1500.0],[52,20.0,"гр",1500.0],[55,2.0,"гр",8000.0],[73,20.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,1.0,"гр",15000.0],[81,0.1,"гр",20000.0],[82,0.5,"гр",15000.0],[94,0.1,"гр",10000.0],[98,5.0,"гр",4000.0],[102,5.0,"гр",0.0]]],[7,"ЛПЦ","Борш",5900.0,98.0,[[0,80.0,"гр",11000.0],[28,3.0,"гр",1300.0],[37,1.0,"гр",1600.0],[48,60.0,"гр",1200.0],[49,50.0,"гр",1500.0],[50,10.0,"гр",1500.0],[51,80.0,"гр",2500.0],[52,10.0,"гр",1500.0],[56,10.0,"гр",10300.0],[73,10.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,0.5,"гр",15000.0],[82,0.5,"гр",15000.0],[90,5.0,"гр",0.0],[92,5.0,"гр",6500.0]]],[8,"ЛПЦ","Хөц будаа, далайн байцаатай шөл",5700.0,85.0,[[0,80.0,"гр",11000.0],[33,80.0,"гр",2500.0],[45,10.0,"гр",20000.0],[50,20.0,"гр",1500.0],[52,10.0,"гр",1500.0],[53,3.0,"гр",5000.0],[55,2.0,"гр",8000.0],[73,10.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,2.0,"гр",15000.0]]],[9,"ЛПЦ","Жигнэсэн гурилтай ногоотой шөл",6500.0,93.0,[[0,80.0,"гр",11000.0],[29,80.0,"гр",2000.0],[48,120.0,"гр",1200.0],[50,30.0,"гр",1500.0],[52,20.0,"гр",1500.0],[53,5.0,"гр",5000.0],[55,3.0,"гр",8000.0],[73,5.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,1.0,"гр",15000.0],[82,1.0,"гр",15000.0],[97,3.0,"гр",7000.0]]],[10,"ЛПЦ","Хавиргатай ногоотой шөл /ХАРЧО/",0.0,0.0,[[0,80.0,"гр",11000.0],[3,140.0,"гр",0.0],[48,150.0,"гр",1200.0],[50,20.0,"гр",1500.0],[52,10.0,"гр",1500.0],[53,3.0,"гр",5000.0],[55,2.0,"гр",8000.0],[73,10.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,1.0,"гр",15000.0],[80,0.5,"гр",0.0],[88,0.5,"гр",0.0]]],[11,"ЛПЦ","Хар шөл",0.0,0.0,[[0,170.0,"гр",11000.0],[52,10.0,"гр",1500.0],[53,5.0,"гр",5000.0],[55,2.0,"гр",8000.0],[76,2.0,"гр",1000.0]]],[12,"ЛПЦ","Солянка",6200.0,33.0,[[0,80.0,"гр",11000.0],[14,20.0,"гр",8000.0],[27,3.0,"гр",0.0],[48,150.0,"гр",1200.0],[50,15.0,"гр",1500.0],[52,10.0,"гр",1500.0],[55,3.0,"гр",8000.0],[56,15.0,"гр",10300.0],[73,10.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,1.0,"гр",15000.0],[90,10.0,"гр",0.0],[92,5.0,"гр",6500.0]]],[13,"ЛПЦ","Ногоотой шєл",5700.0,23.0,[[0,80.0,"гр",11000.0],[27,5.0,"гр",0.0],[48,150.0,"гр",1200.0],[49,80.0,"гр",1500.0],[50,30.0,"гр",1500.0],[52,20.0,"гр",1500.0],[53,5.0,"гр",5000.0],[73,10.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,1.0,"гр",15000.0],[82,2.0,"гр",15000.0],[90,10.0,"гр",0.0]]],[14,"ЛПЦ","Ногоотой шєл /3ш мини хуушуур/",0.0,40.0,[[0,116.0,"гр",11000.0],[27,45.0,"гр",0.0],[48,150.0,"гр",1200.0],[49,80.0,"гр",1500.0],[50,30.0,"гр",1500.0],[52,25.0,"гр",1500.0],[53,5.0,"гр",5000.0],[73,20.0,"гр",3500.0],[76,4.0,"гр",1000.0],[78,1.0,"гр",15000.0],[82,2.0,"гр",15000.0],[90,10.0,"гр",0.0],[91,3.0,"гр",3500.0]]],[15,"ЛПЦ","Буузтай ногоотой шөл",0.0,0.0,[[0,80.0,"гр",11000.0],[17,0.08,"ш",0.0],[48,100.0,"гр",1200.0],[49,80.0,"гр",1500.0],[50,20.0,"гр",1500.0],[52,10.0,"гр",1500.0],[53,3.0,"гр",5000.0],[55,2.0,"гр",8000.0],[73,10.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,0.5,"гр",15000.0],[97,1.0,"гр",7000.0]]],[16,"ЛПЦ","Татмал гурилтай шөл",0.0,0.0,[[0,80.0,"гр",11000.0],[27,78.0,"гр",0.0],[34,5.0,"гр",7820.0],[41,5.0,"гр",2500.0],[55,0.5,"гр",8000.0],[76,5.0,"гр",1000.0],[81,1.0,"гр",20000.0],[121,10.0,"гр",8000.0]]],[17,"ЛПЦ","Хавиргатай гурилтай шөл",0.0,0.0,[[1,140.0,"гр",0.0],[48,150.0,"гр",1200.0],[49,80.0,"гр",1500.0],[50,20.0,"гр",1500.0],[52,10.0,"гр",1500.0],[53,3.0,"гр",5000.0],[55,2.0,"гр",8000.0],[73,10.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,1.0,"гр",15000.0],[82,0.5,"гр",15000.0],[97,0.5,"гр",7000.0]]],[18,"ЛПЦ","Банштай ногоотой шөл /бэлэн банштай/",6000.0,75.0,[[0,80.0,"гр",11000.0],[16,90.0,"гр",0.0],[48,100.0,"гр",1200.0],[49,80.0,"гр",1500.0],[50,20.0,"гр",1500.0],[52,10.0,"гр",1500.0],[53,3.0,"гр",5000.0],[55,2.0,"гр",8000.0],[73,10.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,0.5,"гр",15000.0],[97,1.0,"гр",7000.0]]],[19,"ЛПЦ","Банштай ногоотой шөл /хийсэн банштай/",0.0,0.0,[[0,90.0,"гр",11000.0],[27,30.0,"гр",0.0],[48,100.0,"гр",1200.0],[49,80.0,"гр",1500.0],[50,20.0,"гр",1500.0],[52,18.0,"гр",1500.0],[53,3.0,"гр",5000.0],[55,2.0,"гр",8000.0],[73,10.0,"гр",3500.0],[76,4.0,"гр",1000.0],[78,0.5,"гр",15000.0],[97,1.0,"гр",7000.0]]],[20,"ЛПЦ","Банштай хар шөл бэлэн",8900.0,20.0,[[0,130.0,"гр",11000.0],[16,150.0,"гр",0.0],[50,20.0,"гр",1500.0],[52,10.0,"гр",1500.0],[53,3.0,"гр",5000.0],[55,2.0,"гр",8000.0],[76,3.0,"гр",1000.0],[97,1.0,"гр",7000.0]]],[21,"ЛПЦ","Банштай хар шөл хийсэн",0.0,0.0,[[0,185.0,"гр",11000.0],[50,20.0,"гр",1500.0],[52,20.0,"гр",1500.0],[53,3.0,"гр",5000.0]]],[22,"ЛПЦ","Бөөрөнхий махтай шөл",0.0,0.0,[[0,20.0,"гр",11000.0],[24,120.0,"гр",0.0],[48,100.0,"гр",1200.0],[49,80.0,"гр",1500.0],[50,20.0,"гр",1500.0],[52,10.0,"гр",1500.0],[73,10.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,1.0,"гр",15000.0],[90,10.0,"гр",0.0],[98,1.0,"гр",4000.0]]],[23,"ЛПЦ","Адуу аарц гурилтай шөл",0.0,0.0,[[49,80.0,"гр",1500.0],[52,10.0,"гр",1500.0],[88,1.0,"гр",0.0]]],[24,"ЛПЦ","Тахианы шөл",0.0,0.0,[[49,60.0,"гр",1500.0],[50,20.0,"гр",1500.0],[52,10.0,"гр",1500.0],[60,50.0,"гр",5000.0],[63,100.0,"гр",0.0],[73,10.0,"гр",3500.0],[76,3.0,"гр",1000.0],[94,10.0,"гр",10000.0]]],[25,"ЛПЦ","Гурилтай шөл",0.0,0.0,[]],[26,"ЛПЦ","Жигнэсэн гурилтай шєл /тасалсан/",0.0,0.0,[[0,130.0,"гр",11000.0],[29,80.0,"гр",2000.0],[50,20.0,"гр",1500.0],[52,10.0,"гр",1500.0],[53,5.0,"гр",5000.0],[73,5.0,"гр",3500.0],[76,3.0,"гр",1000.0],[82,1.0,"гр",15000.0]]],[27,"ЛПЦ","Тахианы махтай халуун ногоотой шөл",7500.0,42.0,[[12,160.0,"гр",8000.0],[31,50.0,"гр",2500.0],[48,150.0,"гр",1200.0],[50,40.0,"гр",1500.0],[52,10.0,"гр",1500.0],[55,3.0,"гр",8000.0],[73,10.0,"гр",3500.0],[76,2.0,"гр",1000.0],[78,1.0,"гр",15000.0],[82,1.0,"гр",15000.0],[94,10.0,"гр",10000.0]]],[28,"ЛПЦ","Тахианы махтай халуун ногоотой шөл",0.0,55.0,[[12,160.0,"гр",8000.0],[31,50.0,"гр",2500.0],[48,150.0,"гр",1200.0],[50,40.0,"гр",1500.0],[52,10.0,"гр",1500.0],[55,3.0,"гр",8000.0],[73,10.0,"гр",3500.0],[76,2.0,"гр",1000.0],[78,1.0,"гр",15000.0],[82,1.0,"гр",15000.0],[94,10.0,"гр",10000.0]]],[29,"ЛПЦ","Цуйван",7500.0,286.0,[[0,120.0,"гр",11000.0],[29,180.0,"гр",2000.0],[48,80.0,"гр",1200.0],[49,120.0,"гр",1500.0],[50,30.0,"гр",1500.0],[52,15.0,"гр",1500.0],[53,5.0,"гр",5000.0],[55,3.0,"гр",8000.0],[73,15.0,"гр",3500.0],[76,5.0,"гр",1000.0],[78,2.0,"гр",15000.0],[97,2.0,"гр",7000.0]]],[30,"ЛПЦ","Цуйван  /шинэ ногооны салаттай/",0.0,0.0,[[0,120.0,"гр",11000.0],[50,30.0,"гр",1500.0],[53,3.0,"гр",5000.0],[57,30.0,"гр",5000.0],[73,15.0,"гр",3500.0],[76,2.0,"гр",1000.0],[78,1.0,"гр",15000.0],[97,2.0,"гр",7000.0]]],[31,"ЛПЦ","Цуйван 5 цулын",0.0,0.0,[[0,20.0,"гр",11000.0],[8,40.0,"гр",5000.0],[9,400.0,"гр",5000.0],[10,40.0,"гр",5000.0],[50,30.0,"гр",1500.0],[52,5.0,"гр",1500.0],[73,10.0,"гр",3500.0],[76,2.0,"гр",1000.0],[82,0.2,"гр",15000.0]]],[32,"ЛПЦ","Жигнэсэн мах/нарийн мах, хачиртай",0.0,0.0,[[0,180.0,"гр",11000.0],[34,4.0,"гр",7820.0],[37,3.0,"гр",1600.0],[52,10.0,"гр",1500.0],[53,5.0,"гр",5000.0],[73,10.0,"гр",3500.0],[76,2.0,"гр",1000.0],[78,1.0,"гр",15000.0]]],[33,"ЛПЦ","Жигнэсэн мах",0.0,125.0,[[0,180.0,"гр",11000.0],[28,5.0,"гр",1300.0],[52,5.0,"гр",1500.0],[73,5.0,"гр",3500.0],[76,2.0,"гр",1000.0],[82,0.5,"гр",15000.0],[87,5.0,"гр",0.0],[90,3.0,"гр",0.0]]],[34,"ЛПЦ","Өндөг будаатай хуурга",7800.0,13.0,[[0,120.0,"гр",11000.0],[31,100.0,"гр",2500.0],[34,43.0,"гр",7820.0],[50,30.0,"гр",1500.0],[52,20.0,"гр",1500.0],[59,30.0,"гр",5000.0],[73,15.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,0.5,"гр",15000.0],[82,0.5,"гр",15000.0],[97,1.0,"гр",7000.0]]],[35,"ЛПЦ","Өндөгтэй хуурга",0.0,0.0,[[0,120.0,"гр",11000.0],[31,100.0,"гр",2500.0],[34,86.0,"гр",7820.0],[48,150.0,"гр",1200.0],[50,30.0,"гр",1500.0],[52,10.0,"гр",1500.0],[73,15.0,"гр",3500.0],[76,1.0,"гр",1000.0],[78,2.0,"гр",15000.0],[82,0.5,"гр",15000.0],[97,0.3,"гр",7000.0],[98,5.0,"гр",4000.0]]],[36,"ЛПЦ","Өндөгтэй бифш",8600.0,121.0,[[23,1000.0,"гр",0.0],[28,5.0,"гр",1300.0],[34,43.0,"гр",7820.0],[52,5.0,"гр",1500.0],[73,7.0,"гр",3500.0],[76,1.0,"гр",1000.0],[78,0.5,"гр",15000.0],[90,5.0,"гр",0.0]]],[37,"ЛПЦ","Жимбий",0.0,0.0,[[3,280.0,"гр",0.0],[48,200.0,"гр",1200.0],[50,80.0,"гр",1500.0],[51,80.0,"гр",2500.0],[52,40.0,"гр",1500.0],[53,10.0,"гр",5000.0],[73,10.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,0.5,"гр",15000.0]]],[38,"ЛПЦ","Котлет",6900.0,327.0,[[22,1.0,"ш",0.0],[28,5.0,"гр",1300.0],[52,5.0,"гр",1500.0],[73,3.0,"гр",3500.0],[76,2.0,"гр",1000.0],[81,0.5,"гр",20000.0],[87,3.0,"гр",0.0],[90,3.0,"гр",0.0]]],[39,"ЛПЦ","Тефтель",6900.0,231.0,[[25,1.0,"ш",11000.0],[28,5.0,"гр",1300.0],[52,5.0,"гр",1500.0],[73,5.0,"гр",3500.0],[76,2.0,"гр",1000.0],[88,3.0,"гр",0.0],[90,3.0,"гр",0.0]]],[40,"ЛПЦ","Гуляш",9000.0,417.0,[[0,180.0,"гр",11000.0],[28,5.0,"гр",1300.0],[52,10.0,"гр",1500.0],[55,1.0,"гр",8000.0],[73,5.0,"гр",3500.0],[76,2.0,"гр",1000.0],[88,5.0,"гр",0.0],[90,3.0,"гр",0.0]]],[41,"ЛПЦ","Нарийн махан хуурга",9000.0,222.0,[[0,180.0,"гр",11000.0],[28,5.0,"гр",1300.0],[52,10.0,"гр",1500.0],[55,1.0,"гр",8000.0],[73,5.0,"гр",3500.0],[76,2.0,"гр",1000.0],[88,5.0,"гр",0.0]]],[42,"ЛПЦ","Нарийн махан хуурга",0.0,75.0,[[0,180.0,"гр",11000.0],[28,5.0,"гр",1300.0],[52,10.0,"гр",1500.0],[55,1.0,"гр",8000.0],[73,5.0,"гр",3500.0],[76,2.0,"гр",1000.0],[88,5.0,"гр",0.0]]],[43,"ЛПЦ","Нарийн ногоотой хуурга",6900.0,59.0,[[0,120.0,"гр",11000.0],[28,5.0,"гр",1300.0],[31,50.0,"гр",2500.0],[48,150.0,"гр",1200.0],[49,130.0,"гр",1500.0],[50,30.0,"гр",1500.0],[52,10.0,"гр",1500.0],[53,2.0,"гр",5000.0],[55,2.0,"гр",8000.0],[59,20.0,"гр",5000.0],[73,10.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,0.1,"гр",15000.0],[81,0.1,"гр",20000.0],[97,2.0,"гр",7000.0],[98,5.0,"гр",4000.0]]],[44,"ЛПЦ","Төмсний хучмал",6900.0,88.0,[[0,120.0,"гр",11000.0],[28,8.0,"гр",1300.0],[31,60.0,"гр",2500.0],[34,8.0,"гр",7820.0],[41,20.0,"гр",2500.0],[48,250.0,"гр",1200.0],[52,15.0,"гр",1500.0],[73,10.0,"гр",3500.0],[74,15.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,1.0,"гр",15000.0],[82,0.1,"гр",15000.0],[91,14.9,"гр",3500.0]]],[45,"ЛПЦ","Люванз",8400.0,86.0,[[0,60.0,"гр",11000.0],[14,20.0,"гр",8000.0],[24,60.0,"гр",0.0],[28,8.0,"гр",1300.0],[30,50.0,"гр",4000.0],[48,150.0,"гр",1200.0],[49,50.0,"гр",1500.0],[52,20.0,"гр",1500.0],[55,5.0,"гр",8000.0],[60,20.0,"гр",5000.0],[73,20.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,0.1,"гр",15000.0],[82,0.1,"гр",15000.0],[85,5.0,"гр",0.0],[98,5.0,"гр",4000.0]]],[46,"ЛПЦ","Бишбермак",0.0,0.0,[[48,100.0,"гр",1200.0],[49,100.0,"гр",1500.0],[50,50.0,"гр",1500.0],[51,20.0,"гр",2500.0],[52,20.0,"гр",1500.0],[55,5.0,"гр",8000.0],[57,5.0,"гр",5000.0],[73,5.0,"гр",3500.0],[78,1.0,"гр",15000.0],[82,2.0,"гр",15000.0],[85,5.0,"гр",0.0]]],[47,"ЛПЦ","Удон гоймон",0.0,0.0,[[52,10.0,"гр",1500.0],[53,5.0,"гр",5000.0],[55,3.0,"гр",8000.0],[62,20.0,"гр",5000.0],[67,40.0,"гр",0.0],[73,10.0,"гр",3500.0],[76,2.0,"гр",1000.0],[85,3.0,"гр",0.0]]],[48,"ЛПЦ","Жюег",0.0,0.0,[[4,130.0,"гр",0.0],[5,130.0,"гр",12000.0],[52,20.0,"гр",1500.0],[73,5.0,"гр",3500.0],[76,2.0,"гр",1000.0]]],[49,"ЛПЦ","Шарсан хавирга",0.0,0.0,[[3,190.0,"гр",0.0],[50,20.0,"гр",1500.0],[52,30.0,"гр",1500.0],[73,10.0,"гр",3500.0],[78,1.0,"гр",15000.0],[88,10.0,"гр",0.0]]],[50,"ЛПЦ","Тахианы мөч /хачир/",0.0,0.0,[[52,5.0,"гр",1500.0],[73,5.0,"гр",3500.0],[76,2.0,"гр",1000.0]]],[51,"ЛПЦ","Терияки соустай тахиа /Чихэрлэг/ хачир",0.0,75.0,[[12,276.0,"гр",8000.0],[73,5.0,"гр",3500.0],[76,2.0,"гр",1000.0],[88,10.0,"гр",0.0]]],[52,"ЛПЦ","Терияки соустай тахиа филье/Чихэрлэг/",10500.0,136.0,[[12,230.0,"гр",8000.0],[57,150.0,"гр",5000.0],[58,150.0,"гр",5000.0],[73,5.0,"гр",3500.0],[76,2.0,"гр",1000.0],[88,10.0,"гр",0.0],[96,0.5,"гр",15000.0]]],[53,"ЛПЦ","Шарсан элэг",0.0,0.0,[[7,180.0,"гр",5000.0],[31,60.0,"гр",2500.0],[52,50.0,"гр",1500.0],[73,5.0,"гр",3500.0],[76,2.0,"гр",1000.0]]],[54,"ЛПЦ","Хонь хэл гуляш",0.0,0.0,[[6,180.0,"гр",0.0],[52,10.0,"гр",1500.0],[55,1.0,"гр",8000.0],[73,5.0,"гр",3500.0]]],[55,"ЛПЦ","Люля кебаб",0.0,0.0,[[21,1.0,"ш",0.0],[28,5.0,"гр",1300.0],[37,1.0,"гр",1600.0],[73,5.0,"гр",3500.0],[76,1.0,"гр",1000.0],[78,0.1,"гр",15000.0],[87,2.0,"гр",0.0],[90,3.0,"гр",0.0]]],[56,"ЛПЦ","Пүнтүүзтэй хуурга",6900.0,140.0,[[0,120.0,"гр",11000.0],[30,100.0,"гр",4000.0],[48,150.0,"гр",1200.0],[50,30.0,"гр",1500.0],[52,10.0,"гр",1500.0],[55,2.0,"гр",8000.0],[59,30.0,"гр",5000.0],[73,15.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,0.1,"гр",15000.0],[94,1.0,"гр",10000.0],[97,1.0,"гр",7000.0]]],[57,"ЛПЦ","Гахайн мах",0.0,0.0,[[5,180.0,"гр",12000.0],[31,70.0,"гр",2500.0],[48,100.0,"гр",1200.0],[50,20.0,"гр",1500.0],[52,20.0,"гр",1500.0],[55,3.0,"гр",8000.0],[59,20.0,"гр",5000.0],[73,10.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,0.1,"гр",15000.0],[94,10.0,"гр",10000.0]]],[58,"ЛПЦ","Соус бєєрєнхий мах",0.0,0.0,[[26,1.0,"ш",0.0],[27,5.0,"гр",0.0],[52,5.0,"гр",1500.0],[73,3.0,"гр",3500.0],[76,2.0,"гр",1000.0],[81,0.5,"гр",20000.0],[83,3.0,"гр",0.0],[90,3.0,"гр",0.0]]],[59,"ЛПЦ","Бууз",1500.0,1730.0,[[17,1.0,"ш",0.0],[91,5.0,"гр",3500.0]]],[60,"ЛПЦ","Бууз",0.0,0.0,[[0,130.0,"гр",11000.0],[27,100.0,"гр",0.0],[37,1.0,"гр",1600.0],[49,60.0,"гр",1500.0],[50,10.0,"гр",1500.0],[52,30.0,"гр",1500.0],[55,5.0,"гр",8000.0],[56,10.0,"гр",10300.0],[73,10.0,"гр",3500.0],[76,2.25,"гр",1000.0],[82,2.5,"гр",15000.0],[91,25.0,"гр",3500.0]]],[61,"ЛПЦ","Саран бууз /ногооны салаттай 5 ш/",0.0,0.0,[[0,140.0,"гр",11000.0],[27,100.0,"гр",0.0],[37,1.0,"гр",1600.0],[48,20.0,"гр",1200.0],[49,50.0,"гр",1500.0],[50,28.0,"гр",1500.0],[52,28.0,"гр",1500.0],[56,10.0,"гр",10300.0],[73,5.0,"гр",3500.0],[76,2.0,"гр",1000.0]]],[62,"ЛПЦ","Хуушуур",0.0,0.0,[[0,36.0,"гр",11000.0],[27,40.0,"гр",0.0],[37,1.0,"гр",1600.0],[52,5.0,"гр",1500.0],[56,10.0,"гр",10300.0],[73,5.0,"гр",3500.0],[76,2.0,"гр",1000.0]]],[63,"ЛПЦ","Хуушуур /байцайны салаттай 4ш/",0.0,45.0,[[0,144.0,"гр",11000.0],[27,160.0,"гр",0.0],[37,1.0,"гр",1600.0],[49,60.0,"гр",1500.0],[50,10.0,"гр",1500.0],[52,25.0,"гр",1500.0],[56,10.0,"гр",10300.0],[73,45.0,"гр",3500.0],[76,6.0,"гр",1000.0],[91,12.0,"гр",3500.0]]],[64,"ЛПЦ","Мантуун бууз",0.0,0.0,[[0,26.0,"гр",11000.0],[27,40.0,"гр",0.0],[37,1.0,"гр",1600.0],[52,5.0,"гр",1500.0],[73,1.0,"гр",3500.0],[76,1.0,"гр",1000.0],[82,1.0,"гр",15000.0],[91,3.0,"гр",3500.0],[99,1.0,"гр",12000.0]]],[65,"ЛПЦ","Мантуу",800.0,0.0,[[27,60.0,"гр",0.0],[73,1.0,"гр",3500.0],[76,3.0,"гр",1000.0],[99,2.0,"гр",12000.0]]],[66,"ЛПЦ","Пирошки",2500.0,0.0,[[0,26.0,"гр",11000.0],[27,60.0,"гр",0.0],[31,10.0,"гр",2500.0],[34,1.0,"гр",7820.0],[41,10.0,"гр",2500.0],[52,10.0,"гр",1500.0],[73,10.0,"гр",3500.0],[76,5.0,"гр",1000.0],[82,0.1,"гр",15000.0],[88,2.0,"гр",0.0],[91,3.0,"гр",3500.0],[99,0.1,"гр",12000.0]]],[67,"ЛПЦ","Пирошки 5-н цулын",0.0,0.0,[]],[68,"ЛПЦ","Пирошки ажилчдын",0.0,0.0,[]],[69,"ЛПЦ","Ороомог /зайдастай/",0.0,0.0,[[14,65.0,"гр",8000.0],[27,60.0,"гр",0.0],[37,1.0,"гр",1600.0],[73,1.0,"гр",3500.0],[76,1.0,"гр",1000.0],[91,10.0,"гр",3500.0],[99,0.5,"гр",12000.0]]],[70,"ЛПЦ","Талх",1500.0,20.0,[[123,1.0,"ш",0.0]]],[71,"ЛПЦ","Гэрийн ногоотой шєл мини хуушуур 2 ш",0.0,0.0,[[48,60.0,"гр",1200.0],[49,50.0,"гр",1500.0],[50,10.0,"гр",1500.0],[52,30.0,"гр",1500.0],[53,3.0,"гр",5000.0],[73,10.0,"гр",3500.0],[76,4.0,"гр",1000.0]]],[72,"ЛПЦ","Чацаргана",0.0,0.0,[[37,30.0,"гр",1600.0],[40,30.0,"гр",8000.0]]],[73,"ЛПЦ","Чацаргана",0.0,0.0,[[37,30.0,"гр",1600.0],[40,30.0,"гр",8000.0]]],[74,"ЛПЦ","Аарц",0.0,0.0,[[27,15.0,"гр",0.0],[37,30.0,"гр",1600.0],[39,50.0,"гр",4500.0],[41,30.0,"гр",2500.0],[74,5.0,"гр",3500.0],[76,1.0,"гр",1000.0]]],[75,"ЛПЦ","Талх",0.0,0.0,[]],[76,"ЛПЦ","хоолны сав",0.0,0.0,[]],[77,"ЛПЦ","Үзэмний шүүс",0.0,0.0,[[39,30.0,"гр",4500.0]]],[78,"ЛПЦ","Сүүтэй цай",0.0,685.0,[[41,42.0,"гр",2500.0],[76,3.0,"гр",1000.0]]],[79,"ЛПЦ","Агшаасан будаа",0.0,3136.0,[[31,70.0,"гр",2500.0],[74,5.0,"гр",3500.0],[76,1.0,"гр",1000.0]]],[80,"ЛПЦ","Жигнэсэн байцаа",0.0,590.0,[[37,1.0,"гр",1600.0],[49,80.0,"гр",1500.0],[50,15.0,"гр",1500.0],[52,5.0,"гр",1500.0],[73,5.0,"гр",3500.0],[76,1.0,"гр",1000.0],[78,0.1,"гр",15000.0],[97,0.01,"гр",7000.0]]],[81,"ЛПЦ","Байцааны салат",0.0,866.0,[[49,60.0,"гр",1500.0],[50,10.0,"гр",1500.0],[52,5.0,"гр",1500.0],[76,2.0,"гр",1000.0],[92,10.0,"гр",6500.0]]],[82,"ЛПЦ","Хүрэн манжингийн хачир",0.0,1129.0,[[37,1.0,"гр",1600.0],[49,45.0,"гр",1500.0],[51,10.0,"гр",2500.0],[73,2.0,"гр",3500.0],[76,1.0,"гр",1000.0],[78,0.01,"гр",15000.0],[97,1.0,"гр",7000.0]]],[83,"ЛПЦ","Төмс нухаш",0.0,1744.0,[[41,10.0,"гр",2500.0],[48,90.0,"гр",1200.0],[74,10.0,"гр",3500.0],[76,1.0,"гр",1000.0]]],[84,"ЛПЦ","Шарсан төмс",0.0,1392.0,[[48,150.0,"гр",1200.0],[52,5.0,"гр",1500.0],[73,10.0,"гр",3500.0],[76,1.0,"гр",1000.0]]],[85,"ЛПЦ","лууван салат",0.0,521.0,[[50,40.0,"гр",1500.0],[52,10.0,"гр",1500.0],[55,1.0,"гр",8000.0],[73,3.0,"гр",3500.0],[76,0.5,"гр",1000.0],[78,0.5,"гр",15000.0]]],[86,"ЛПЦ","Мини пицца",0.0,0.0,[[14,50.0,"гр",8000.0],[27,60.0,"гр",0.0],[34,3.0,"гр",7820.0],[37,1.0,"гр",1600.0],[41,20.0,"гр",2500.0],[50,10.0,"гр",1500.0],[59,15.0,"гр",5000.0],[71,35.0,"гр",17500.0],[73,2.0,"гр",3500.0],[74,7.0,"гр",3500.0],[76,2.0,"гр",1000.0],[91,10.0,"гр",3500.0],[99,1.0,"гр",12000.0]]],[87,"ЛПЦ","Наггет",8800.0,8.0,[[13,80.0,"гр",9000.0],[31,50.0,"гр",2500.0],[34,10.7,"гр",7820.0],[41,10.0,"гр",2500.0],[53,5.0,"гр",5000.0],[55,3.0,"гр",8000.0],[73,20.0,"гр",3500.0],[76,2.0,"гр",1000.0],[77,20.0,"гр",2500.0],[78,0.1,"гр",15000.0],[88,20.0,"гр",0.0],[98,10.0,"гр",4000.0]]],[88,"ЛПЦ","Гахайн махтай сендвич",0.0,0.0,[[5,40.0,"гр",12000.0],[13,30.0,"гр",9000.0],[43,0.08,"ш",0.0],[57,30.0,"гр",5000.0],[58,30.0,"гр",5000.0],[64,10.0,"гр",5000.0],[69,5.0,"гр",0.0],[71,17.5,"гр",17500.0],[74,5.0,"гр",3500.0],[92,15.0,"гр",6500.0]]],[89,"ЛПЦ","Өндөг түрстэй зууш",0.0,0.0,[[34,30.0,"гр",7820.0],[35,5.0,"гр",0.0],[36,5.0,"гр",0.0],[54,2.0,"гр",0.0],[66,2.0,"гр",5000.0],[92,10.0,"гр",6500.0],[93,5.0,"гр",12000.0],[116,3.0,"гр",5000.0]]],[90,"ЛПЦ","Давсалсан хиамтай талхан зууш",0.0,0.0,[[15,20.0,"гр",9000.0],[44,0.04,"ш",0.0],[57,20.0,"гр",5000.0],[58,15.0,"гр",5000.0],[71,10.0,"гр",17500.0],[73,5.0,"гр",3500.0]]],[91,"ЛПЦ","Тоортой давхраат пирог",0.0,0.0,[[100,0.5,"ш",0.0]]],[92,"ЛПЦ","Жимсний цуглуулга",0.0,0.0,[[104,20.0,"гр",0.0],[105,20.0,"гр",0.0],[106,30.0,"гр",0.0],[107,30.0,"гр",0.0],[108,20.0,"гр",0.0],[109,10.0,"гр",0.0],[110,10.0,"гр",0.0],[111,10.0,"гр",0.0],[114,1000.0,"гр",0.0],[117,1000.0,"гр",0.0],[122,1.0,"ш",300.0]]],[93,"ЛПЦ","Үхрийн хэлэн зууш хатгууртай",0.0,0.0,[[6,40.0,"гр",0.0],[57,10.0,"гр",5000.0]]],[94,"ЛПЦ","Гахайн утсан мах хиамтай",0.0,0.0,[[15,20.0,"гр",9000.0],[57,15.0,"гр",5000.0]]],[95,"ЛПЦ","Бууцайтай тахианы махан ороомог",0.0,0.0,[]],[96,"ЛПЦ","Сыртэй ногоотой багетти талх",0.0,0.0,[[50,10.0,"гр",1500.0],[58,10.0,"гр",5000.0],[62,15.0,"гр",5000.0],[91,5.0,"гр",3500.0]]],[97,"ЛПЦ","Махтай ороомог",0.0,0.0,[[57,10.0,"гр",5000.0],[73,3.0,"гр",3500.0]]],[98,"ЛПЦ","Үхрийн махан багетти",0.0,0.0,[[81,5.0,"гр",20000.0]]],[99,"ЛПЦ","Єглєє сет - Даваа гараг № 9",0.0,0.0,[[34,53.0,"гр",7820.0],[48,100.0,"гр",1200.0],[50,20.0,"гр",1500.0],[52,5.0,"гр",1500.0],[57,10.0,"гр",5000.0],[92,20.0,"гр",6500.0]]],[100,"ЛПЦ","Єглєє сет - Мягмар гараг № 20",0.0,0.0,[[37,0.5,"гр",1600.0],[52,10.0,"гр",1500.0],[53,3.0,"гр",5000.0],[91,5.0,"гр",3500.0]]],[101,"ЛПЦ","Єглєє сет - Лхагва гараг № 17",0.0,0.0,[[34,86.0,"гр",7820.0],[50,20.0,"гр",1500.0],[52,10.0,"гр",1500.0],[62,20.0,"гр",5000.0],[73,10.0,"гр",3500.0]]],[102,"ЛПЦ","Єглєє сет - Пүрэв гараг № 3",0.0,0.0,[[50,20.0,"гр",1500.0],[52,10.0,"гр",1500.0],[53,5.0,"гр",5000.0]]],[103,"ЛПЦ","Єглєє сет - Баасан гараг № 7 /бэлэн банштай/",0.0,0.0,[[16,105.0,"гр",0.0],[31,20.0,"гр",2500.0],[37,1.0,"гр",1600.0],[73,10.0,"гр",3500.0]]],[104,"ЛПЦ","Єглєє сет - Бямба гараг № 14",0.0,0.0,[[31,30.0,"гр",2500.0],[34,43.0,"гр",7820.0],[37,20.0,"гр",1600.0],[52,10.0,"гр",1500.0],[57,30.0,"гр",5000.0],[92,15.0,"гр",6500.0]]],[105,"ЛПЦ","Єглєє сет - Ням гараг № 1",0.0,0.0,[[31,50.0,"гр",2500.0],[34,43.0,"гр",7820.0],[37,10.0,"гр",1600.0],[57,30.0,"гр",5000.0],[73,5.0,"гр",3500.0]]],[106,"ЛПЦ","Єглєє сет -  № 2",0.0,0.0,[[31,50.0,"гр",2500.0],[34,43.0,"гр",7820.0],[37,25.0,"гр",1600.0],[39,15.0,"гр",4500.0],[57,20.0,"гр",5000.0],[69,5.0,"гр",0.0],[73,5.0,"гр",3500.0]]],[107,"ЛПЦ","Єглєє сет -  № 5",0.0,0.0,[[31,30.0,"гр",2500.0],[34,86.0,"гр",7820.0],[37,50.0,"гр",1600.0],[40,30.0,"гр",8000.0],[52,15.0,"гр",1500.0],[73,3.0,"гр",3500.0]]],[108,"ЛПЦ","Єглєє сет -  № 6",0.0,0.0,[[31,60.0,"гр",2500.0],[34,43.0,"гр",7820.0],[37,30.0,"гр",1600.0],[40,15.0,"гр",8000.0],[50,10.0,"гр",1500.0],[52,10.0,"гр",1500.0],[62,10.0,"гр",5000.0],[73,5.0,"гр",3500.0]]],[109,"ЛПЦ","Єглєє сет -  № 28",0.0,0.0,[[34,86.0,"гр",7820.0],[40,30.0,"гр",8000.0],[50,10.0,"гр",1500.0],[52,10.0,"гр",1500.0],[53,5.0,"гр",5000.0],[73,5.0,"гр",3500.0]]],[110,"Төв","Пирошки",3500.0,1743.0,[[0,36.0,"гр",11000.0],[27,60.0,"гр",0.0],[31,15.0,"гр",2500.0],[34,3.0,"гр",7820.0],[41,10.0,"гр",2500.0],[52,8.0,"гр",1500.0],[55,2.0,"гр",8000.0],[73,10.0,"гр",3500.0],[76,5.0,"гр",1000.0],[78,0.1,"гр",15000.0],[82,0.5,"гр",15000.0],[91,3.0,"гр",3500.0],[99,0.1,"гр",12000.0]]],[111,"Төв","Бїрж шарсан зайдас",4500.0,1924.0,[[14,65.0,"гр",8000.0],[27,20.0,"гр",0.0],[34,5.0,"гр",7820.0],[37,3.0,"гр",1600.0],[41,5.0,"гр",2500.0],[73,15.0,"гр",3500.0],[76,3.0,"гр",1000.0],[77,15.0,"гр",2500.0],[99,1.0,"гр",12000.0]]],[112,"Төв","Чанасан єндєг",1500.0,1890.0,[[34,43.0,"гр",7820.0]]],[113,"Төв","Мантуун бууз хийсэн",3000.0,2649.0,[[0,26.0,"гр",11000.0],[27,40.0,"гр",0.0],[37,1.0,"гр",1600.0],[52,5.0,"гр",1500.0],[73,1.0,"гр",3500.0],[76,1.0,"гр",1000.0],[82,1.0,"гр",15000.0],[91,3.0,"гр",3500.0],[99,1.0,"гр",12000.0]]],[114,"Төв","Мантуун бууз бэлэн",0.0,0.0,[[18,1.0,"ш",0.0]]],[115,"Төв","Ороомог /зайдастай/",3900.0,1722.0,[[14,65.0,"гр",8000.0],[27,70.0,"гр",0.0],[37,1.0,"гр",1600.0],[76,1.0,"гр",1000.0],[99,0.5,"гр",12000.0]]],[116,"Төв","Чанамал хиамтай кембаб",6000.0,532.0,[[15,30.0,"гр",9000.0],[31,80.0,"гр",2500.0],[46,10.0,"гр",20000.0],[47,20.0,"гр",0.0],[57,20.0,"гр",5000.0],[73,5.0,"гр",3500.0],[92,5.0,"гр",6500.0],[95,1.0,"гр",10000.0]]],[117,"Төв","Чибруки",5200.0,411.0,[[0,36.0,"гр",11000.0],[28,80.0,"гр",1300.0],[34,15.0,"гр",7820.0],[37,2.0,"гр",1600.0],[52,10.0,"гр",1500.0],[55,3.0,"гр",8000.0],[74,10.0,"гр",3500.0],[76,1.0,"гр",1000.0],[78,0.2,"гр",15000.0]]],[118,"Төв","Шарсан элэг",0.0,0.0,[[7,180.0,"гр",5000.0],[31,60.0,"гр",2500.0],[52,50.0,"гр",1500.0],[73,5.0,"гр",3500.0]]],[119,"Төв","Тахианы бүрж шарсан мөч",6500.0,1047.0,[[12,160.0,"гр",8000.0],[27,15.0,"гр",0.0],[34,5.0,"гр",7820.0],[37,2.0,"гр",1600.0],[41,10.0,"гр",2500.0],[47,10.0,"гр",0.0],[73,20.0,"гр",3500.0],[76,2.0,"гр",1000.0],[77,10.0,"гр",2500.0],[80,2.0,"гр",0.0],[99,1.0,"гр",12000.0]]],[120,"Төв","Шарсан тахианы гуя",50000.0,90.25,[[12,1800.0,"гр",8000.0],[73,20.0,"гр",3500.0],[76,5.0,"гр",1000.0],[80,10.0,"гр",0.0],[91,20.0,"гр",3500.0]]],[121,"Төв","Хотдог",0.0,0.0,[[14,70.0,"гр",8000.0],[92,3.0,"гр",6500.0],[93,3.0,"гр",12000.0]]],[122,"Төв","Чезбургер махтай бэлэн",0.0,0.0,[[20,1.0,"ш",0.0],[42,1.0,"ш",0.0],[57,20.0,"гр",5000.0],[58,20.0,"гр",5000.0],[64,10.0,"гр",5000.0],[71,17.5,"гр",17500.0],[91,5.0,"гр",3500.0],[92,5.0,"гр",6500.0],[93,5.0,"гр",12000.0]]],[123,"Төв","Чезбургер махтай хийсэн",0.0,0.0,[[12,140.0,"гр",8000.0],[27,80.0,"гр",0.0],[34,10.0,"гр",7820.0],[37,2.0,"гр",1600.0],[57,15.0,"гр",5000.0],[59,15.0,"гр",5000.0],[64,10.0,"гр",5000.0],[74,10.0,"гр",3500.0],[76,1.0,"гр",1000.0],[91,5.0,"гр",3500.0],[92,5.0,"гр",6500.0]]],[124,"Төв","Дуковкинд шарсан пирошки",0.0,0.0,[[0,36.0,"гр",11000.0],[27,60.0,"гр",0.0],[31,10.0,"гр",2500.0],[34,3.0,"гр",7820.0],[37,2.0,"гр",1600.0],[41,10.0,"гр",2500.0],[52,5.0,"гр",1500.0],[55,2.0,"гр",8000.0],[74,8.0,"гр",3500.0],[76,1.0,"гр",1000.0],[78,0.2,"гр",15000.0],[97,0.1,"гр",7000.0],[99,1.0,"гр",12000.0]]],[125,"Төв","Саран бууз",0.0,0.0,[]],[126,"Төв","Тахианы махан ХАВЧУУРГА",6700.0,126.0,[[12,140.0,"гр",8000.0],[27,80.0,"гр",0.0],[34,10.0,"гр",7820.0],[37,2.0,"гр",1600.0],[57,15.0,"гр",5000.0],[59,15.0,"гр",5000.0],[64,10.0,"гр",5000.0],[74,10.0,"гр",3500.0],[76,1.0,"гр",1000.0],[80,0.1,"гр",0.0],[91,5.0,"гр",3500.0],[92,5.0,"гр",6500.0]]],[127,"Төв","Сэндвич",0.0,0.0,[[13,30.0,"гр",9000.0],[15,30.0,"гр",9000.0],[53,5.0,"гр",5000.0],[56,15.0,"гр",10300.0],[57,20.0,"гр",5000.0],[58,20.0,"гр",5000.0],[64,10.0,"гр",5000.0],[71,8.75,"гр",17500.0],[92,10.0,"гр",6500.0],[103,0.07,"ш",2000.0]]],[128,"Төв","Колзони",11000.0,190.0,[[0,50.0,"гр",11000.0],[27,100.0,"гр",0.0],[34,15.0,"гр",7820.0],[37,2.0,"гр",1600.0],[52,10.0,"гр",1500.0],[55,3.0,"гр",8000.0],[58,15.0,"гр",5000.0],[72,40.0,"гр",0.0],[74,10.0,"гр",3500.0],[76,1.0,"гр",1000.0],[78,0.2,"гр",15000.0]]],[129,"Төв","Кембаб /чанамал хиамтай/",6000.0,0.0,[[15,30.0,"гр",9000.0],[31,80.0,"гр",2500.0],[45,10.0,"гр",20000.0],[50,20.0,"гр",1500.0],[57,20.0,"гр",5000.0],[73,3.0,"гр",3500.0],[76,2.0,"гр",1000.0],[92,5.0,"гр",6500.0],[95,1.0,"гр",10000.0]]],[130,"Төв","Єндєг, талхтай",0.0,0.0,[[34,43.0,"гр",7820.0],[57,5.0,"гр",5000.0],[59,5.0,"гр",5000.0],[73,2.0,"гр",3500.0],[76,1.0,"гр",1000.0]]],[131,"Төв","Чиз махан ХАВЧУУРГА бэлэн",10000.0,478.0,[[20,1.0,"ш",0.0],[27,80.0,"гр",0.0],[34,10.0,"гр",7820.0],[37,2.0,"гр",1600.0],[57,15.0,"гр",5000.0],[58,15.0,"гр",5000.0],[64,10.0,"гр",5000.0],[74,10.0,"гр",3500.0],[76,1.0,"гр",1000.0],[80,0.1,"гр",0.0],[91,5.0,"гр",3500.0],[92,5.0,"гр",6500.0]]],[132,"Төв","Чиз махан ХАВЧУУРГА хийсэн",0.0,0.0,[[0,80.0,"гр",11000.0],[27,80.0,"гр",0.0],[34,12.0,"гр",7820.0],[37,2.0,"гр",1600.0],[41,4.0,"гр",2500.0],[52,5.0,"гр",1500.0],[57,15.0,"гр",5000.0],[58,15.0,"гр",5000.0],[64,10.0,"гр",5000.0],[74,10.0,"гр",3500.0],[76,2.0,"гр",1000.0],[77,3.0,"гр",2500.0],[80,0.1,"гр",0.0],[91,5.0,"гр",3500.0],[92,5.0,"гр",6500.0],[103,0.005,"ш",2000.0]]],[133,"Төв","Хуушуур",0.0,0.0,[[0,36.0,"гр",11000.0],[52,7.0,"гр",1500.0],[73,10.0,"гр",3500.0],[76,2.0,"гр",1000.0]]],[134,"Төв","Өдрийн сет  -  Даваа гараг",0.0,0.0,[[0,310.0,"гр",11000.0],[31,60.0,"гр",2500.0],[50,80.0,"гр",1500.0],[52,28.0,"гр",1500.0],[53,5.0,"гр",5000.0],[55,3.0,"гр",8000.0],[73,22.0,"гр",3500.0],[76,7.5,"гр",1000.0],[78,1.0,"гр",15000.0],[84,3.0,"гр",0.0],[92,10.0,"гр",6500.0],[97,1.0,"гр",7000.0]]],[135,"Төв","Өдрийн сет  -  Мягмар гараг",0.0,0.0,[[0,90.0,"гр",11000.0],[31,170.0,"гр",2500.0],[48,150.0,"гр",1200.0],[50,60.0,"гр",1500.0],[52,20.0,"гр",1500.0],[53,15.0,"гр",5000.0],[55,3.0,"гр",8000.0],[62,20.0,"гр",5000.0],[73,31.0,"гр",3500.0],[76,9.0,"гр",1000.0],[78,2.02,"гр",15000.0]]],[136,"Төв","Өдрийн сет  -  Лхагва гараг",0.0,0.0,[[0,120.0,"гр",11000.0],[48,230.0,"гр",1200.0],[49,200.0,"гр",1500.0],[50,50.0,"гр",1500.0],[52,25.0,"гр",1500.0],[53,8.0,"гр",5000.0],[55,5.0,"гр",8000.0],[73,25.0,"гр",3500.0],[76,8.0,"гр",1000.0],[78,3.0,"гр",15000.0],[97,2.5,"гр",7000.0]]],[137,"Төв","Өдрийн сет  -  Пүрэв гараг",0.0,0.0,[[0,260.0,"гр",11000.0],[48,150.0,"гр",1200.0],[49,80.0,"гр",1500.0],[50,30.0,"гр",1500.0],[52,30.0,"гр",1500.0],[53,5.0,"гр",5000.0],[55,1.0,"гр",8000.0],[73,15.0,"гр",3500.0],[76,5.0,"гр",1000.0],[78,1.0,"гр",15000.0]]],[138,"Төв","Өдрийн сет  -  А",0.0,0.0,[[0,200.0,"гр",11000.0],[23,120.0,"гр",0.0],[48,100.0,"гр",1200.0],[49,80.0,"гр",1500.0],[50,20.0,"гр",1500.0],[52,20.0,"гр",1500.0],[55,1.0,"гр",8000.0],[73,15.0,"гр",3500.0],[76,5.0,"гр",1000.0],[78,1.0,"гр",15000.0]]],[139,"Төв","Өдрийн сет  -  B",0.0,0.0,[[0,184.0,"гр",11000.0],[48,60.0,"гр",1200.0],[49,50.0,"гр",1500.0],[50,10.0,"гр",1500.0],[51,80.0,"гр",2500.0],[52,30.0,"гр",1500.0],[73,14.0,"гр",3500.0],[76,7.0,"гр",1000.0],[78,0.5,"гр",15000.0],[91,12.0,"гр",3500.0],[92,5.0,"гр",6500.0]]],[140,"Төв","Өдрийн сет  -  C",0.0,0.0,[[0,260.0,"гр",11000.0],[23,90.0,"гр",0.0],[48,150.0,"гр",1200.0],[49,60.0,"гр",1500.0],[50,20.0,"гр",1500.0],[52,25.0,"гр",1500.0],[55,3.0,"гр",8000.0],[73,27.0,"гр",3500.0],[76,6.0,"гр",1000.0],[78,1.0,"гр",15000.0],[97,0.1,"гр",7000.0],[98,5.0,"гр",4000.0]]],[141,"Төв","Өдрийн сет  -  D",0.0,0.0,[[0,140.0,"гр",11000.0],[23,120.0,"гр",0.0],[48,180.0,"гр",1200.0],[49,200.0,"гр",1500.0],[50,50.0,"гр",1500.0],[52,25.0,"гр",1500.0],[53,5.0,"гр",5000.0],[55,3.0,"гр",8000.0],[73,15.0,"гр",3500.0],[76,8.0,"гр",1000.0],[78,3.0,"гр",15000.0],[97,2.0,"гр",7000.0]]],[142,"Төв","Хуушуур сет",0.0,0.0,[[0,144.0,"гр",11000.0],[50,20.0,"гр",1500.0],[52,20.0,"гр",1500.0],[73,60.0,"гр",3500.0],[76,4.0,"гр",1000.0],[92,20.0,"гр",6500.0]]],[143,"Төв","Тахиа сет",0.0,0.0,[[31,50.0,"гр",2500.0],[34,5.0,"гр",7820.0],[41,10.0,"гр",2500.0],[57,10.0,"гр",5000.0],[59,10.0,"гр",5000.0],[73,30.0,"гр",3500.0],[76,2.0,"гр",1000.0]]],[144,"Төв","Нийслэл салат /махтай/",7500.0,124.0,[[0,60.0,"гр",11000.0],[34,20.0,"гр",7820.0],[37,2.0,"гр",1600.0],[48,60.0,"гр",1200.0],[50,15.0,"гр",1500.0],[56,25.0,"гр",10300.0],[70,10.0,"гр",5600.0],[76,2.0,"гр",1000.0],[78,0.5,"гр",15000.0],[92,30.0,"гр",6500.0]]],[145,"Төв","Тахианы махтай цезерь салат",9100.0,55.0,[[13,60.0,"гр",9000.0],[52,10.0,"гр",1500.0],[57,40.0,"гр",5000.0],[58,40.0,"гр",5000.0],[64,15.0,"гр",5000.0],[66,15.0,"гр",5000.0],[69,5.0,"гр",0.0],[71,10.0,"гр",17500.0],[73,10.0,"гр",3500.0],[75,2.0,"гр",8000.0],[78,0.1,"гр",15000.0],[89,20.0,"гр",0.0]]],[146,"Төв","Єндєгний салад",6000.0,31.0,[[34,86.0,"гр",7820.0],[52,10.0,"гр",1500.0],[56,20.0,"гр",10300.0],[59,20.0,"гр",5000.0],[76,2.0,"гр",1000.0],[92,30.0,"гр",6500.0]]],[147,"Төв","Шинэ ногооны салад",0.0,0.0,[[37,2.0,"гр",1600.0],[52,10.0,"гр",1500.0],[57,60.0,"гр",5000.0],[69,5.0,"гр",0.0],[73,10.0,"гр",3500.0],[75,5.0,"гр",8000.0],[76,2.0,"гр",1000.0],[93,3.0,"гр",12000.0]]],[148,"Төв","Гїзээний салад",0.0,0.0,[[11,120.0,"гр",6000.0],[50,30.0,"гр",1500.0],[55,2.0,"гр",8000.0],[56,20.0,"гр",10300.0],[62,30.0,"гр",5000.0],[73,15.0,"гр",3500.0],[75,5.0,"гр",8000.0],[97,1.0,"гр",7000.0]]],[149,"Төв","Тахианы махан салад",0.0,0.0,[[52,10.0,"гр",1500.0],[69,5.0,"гр",0.0],[92,15.0,"гр",6500.0]]],[150,"Төв","Бантан",0.0,0.0,[[0,70.0,"гр",11000.0],[50,10.0,"гр",1500.0],[53,5.0,"гр",5000.0],[76,2.0,"гр",1000.0]]],[151,"Төв","Хавиргатай ногоотой шөл /ХАРЧО/",0.0,0.0,[[3,160.0,"гр",0.0],[31,30.0,"гр",2500.0],[48,120.0,"гр",1200.0],[49,60.0,"гр",1500.0],[50,30.0,"гр",1500.0],[53,5.0,"гр",5000.0],[55,5.0,"гр",8000.0],[59,30.0,"гр",5000.0],[60,15.0,"гр",5000.0],[73,10.0,"гр",3500.0],[76,3.0,"гр",1000.0],[82,3.0,"гр",15000.0]]],[152,"Төв","Бєєрєнхий махтай шєл",0.0,0.0,[[24,180.0,"гр",0.0],[27,5.0,"гр",0.0],[48,120.0,"гр",1200.0],[50,20.0,"гр",1500.0],[52,10.0,"гр",1500.0],[55,3.0,"гр",8000.0],[59,20.0,"гр",5000.0],[60,30.0,"гр",5000.0],[73,10.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,0.5,"гр",15000.0],[82,3.0,"гр",15000.0],[90,10.0,"гр",0.0],[92,5.0,"гр",6500.0]]],[153,"Төв","Банштай ногоотой шөл /бэлэн банштай/",16700.0,29.0,[[0,80.0,"гр",11000.0],[16,75.0,"гр",0.0],[48,120.0,"гр",1200.0],[49,80.0,"гр",1500.0],[50,20.0,"гр",1500.0],[52,10.0,"гр",1500.0],[53,5.0,"гр",5000.0],[55,5.0,"гр",8000.0],[59,10.0,"гр",5000.0],[73,10.0,"гр",3500.0],[76,3.0,"гр",1000.0],[84,3.0,"гр",0.0]]],[154,"Төв","Банштай хар шөл",0.0,0.0,[[0,130.0,"гр",11000.0],[16,150.0,"гр",0.0],[50,20.0,"гр",1500.0],[52,10.0,"гр",1500.0],[53,3.0,"гр",5000.0],[55,2.0,"гр",8000.0],[76,3.0,"гр",1000.0]]],[155,"Төв","Хавиргатай банштай цай /бэлэн банштай/",0.0,0.0,[[0,110.0,"гр",11000.0],[3,120.0,"гр",0.0],[16,120.0,"гр",0.0],[30,10.0,"гр",4000.0],[31,15.0,"гр",2500.0],[41,120.0,"гр",2500.0],[76,3.0,"гр",1000.0]]],[156,"Төв","Ногоотой шєл",14000.0,18.0,[[0,80.0,"гр",11000.0],[27,5.0,"гр",0.0],[48,150.0,"гр",1200.0],[49,80.0,"гр",1500.0],[50,30.0,"гр",1500.0],[52,20.0,"гр",1500.0],[53,5.0,"гр",5000.0],[73,10.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,1.0,"гр",15000.0],[82,2.0,"гр",15000.0],[90,10.0,"гр",0.0]]],[157,"Төв","Хөц будаа, далайн байцаатай шөл",13000.0,10.0,[[0,80.0,"гр",11000.0],[33,80.0,"гр",2500.0],[45,10.0,"гр",20000.0],[50,20.0,"гр",1500.0],[52,10.0,"гр",1500.0],[53,3.0,"гр",5000.0],[55,2.0,"гр",8000.0],[73,10.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,2.0,"гр",15000.0]]],[158,"Төв","Жигнэсэн гурилтай шєл ногоотой",16000.0,36.0,[[0,110.0,"гр",11000.0],[29,100.0,"гр",2000.0],[50,10.0,"гр",1500.0],[52,10.0,"гр",1500.0],[53,5.0,"гр",5000.0],[55,3.0,"гр",8000.0],[73,5.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,0.1,"гр",15000.0],[81,0.1,"гр",20000.0],[82,3.0,"гр",15000.0]]],[159,"Төв","Солянка",15000.0,2.0,[[0,80.0,"гр",11000.0],[14,20.0,"гр",8000.0],[48,80.0,"гр",1200.0],[50,20.0,"гр",1500.0],[52,10.0,"гр",1500.0],[53,5.0,"гр",5000.0],[55,5.0,"гр",8000.0],[56,20.0,"гр",10300.0],[60,50.0,"гр",5000.0],[73,10.0,"гр",3500.0],[76,3.0,"гр",1000.0],[80,1.0,"гр",0.0],[84,3.0,"гр",0.0],[90,10.0,"гр",0.0],[92,5.0,"гр",6500.0]]],[160,"Төв","Хуйцаа",17500.0,10.0,[[0,80.0,"гр",11000.0],[3,20.0,"гр",0.0],[24,75.0,"гр",0.0],[30,20.0,"гр",4000.0],[48,150.0,"гр",1200.0],[49,60.0,"гр",1500.0],[50,20.0,"гр",1500.0],[52,15.0,"гр",1500.0],[55,5.0,"гр",8000.0],[73,20.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,0.1,"гр",15000.0],[81,0.1,"гр",20000.0],[82,0.5,"гр",15000.0],[94,1.0,"гр",10000.0],[98,5.0,"гр",4000.0]]],[161,"Төв","Тахианы махтай халуун ногоотой шөл",0.0,0.0,[[12,200.0,"гр",8000.0],[31,50.0,"гр",2500.0],[48,150.0,"гр",1200.0],[50,30.0,"гр",1500.0],[52,10.0,"гр",1500.0],[53,5.0,"гр",5000.0],[55,3.0,"гр",8000.0],[73,10.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,2.0,"гр",15000.0],[82,1.0,"гр",15000.0],[94,10.0,"гр",10000.0]]],[162,"Төв","Борш",14000.0,9.0,[[0,80.0,"гр",11000.0],[48,60.0,"гр",1200.0],[49,60.0,"гр",1500.0],[50,10.0,"гр",1500.0],[51,80.0,"гр",2500.0],[52,10.0,"гр",1500.0],[53,5.0,"гр",5000.0],[55,5.0,"гр",8000.0],[73,10.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,0.5,"гр",15000.0],[81,0.01,"гр",20000.0],[90,10.0,"гр",0.0],[92,5.0,"гр",6500.0]]],[163,"Төв","Люванз",0.0,0.0,[[0,60.0,"гр",11000.0],[14,20.0,"гр",8000.0],[24,60.0,"гр",0.0],[30,50.0,"гр",4000.0],[48,150.0,"гр",1200.0],[49,50.0,"гр",1500.0],[51,20.0,"гр",2500.0],[52,20.0,"гр",1500.0],[55,5.0,"гр",8000.0],[73,20.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,0.1,"гр",15000.0],[82,0.1,"гр",15000.0],[87,5.0,"гр",0.0],[98,5.0,"гр",4000.0]]],[164,"Төв","Байцайтай хуурга",0.0,0.0,[[0,90.0,"гр",11000.0],[31,120.0,"гр",2500.0],[50,30.0,"гр",1500.0],[53,5.0,"гр",5000.0],[55,3.0,"гр",8000.0],[69,5.0,"гр",0.0],[73,10.0,"гр",3500.0],[75,5.0,"гр",8000.0],[78,0.1,"гр",15000.0]]],[165,"Төв","Пүнтүүзтэй хуурга",16000.0,175.0,[[0,120.0,"гр",11000.0],[30,100.0,"гр",4000.0],[48,150.0,"гр",1200.0],[50,30.0,"гр",1500.0],[52,10.0,"гр",1500.0],[55,2.0,"гр",8000.0],[59,30.0,"гр",5000.0],[73,15.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,0.1,"гр",15000.0],[94,1.0,"гр",10000.0],[97,1.0,"гр",7000.0]]],[166,"Төв","Пүнтүүзтэй хуурга вог.рес",15000.0,33.0,[[0,120.0,"гр",11000.0],[30,100.0,"гр",4000.0],[48,150.0,"гр",1200.0],[50,30.0,"гр",1500.0],[52,10.0,"гр",1500.0],[55,2.0,"гр",8000.0],[59,30.0,"гр",5000.0],[73,15.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,0.1,"гр",15000.0],[94,1.0,"гр",10000.0],[97,1.0,"гр",7000.0]]],[167,"Төв","Жимбий",0.0,0.0,[[3,300.0,"гр",0.0],[27,80.0,"гр",0.0],[48,250.0,"гр",1200.0],[50,80.0,"гр",1500.0],[52,40.0,"гр",1500.0],[53,10.0,"гр",5000.0],[73,10.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,0.5,"гр",15000.0]]],[168,"Төв","Өндөгтэй хуурга",0.0,0.0,[[0,90.0,"гр",11000.0],[31,120.0,"гр",2500.0],[34,43.0,"гр",7820.0],[50,30.0,"гр",1500.0],[52,10.0,"гр",1500.0],[53,10.0,"гр",5000.0],[57,20.0,"гр",5000.0],[62,20.0,"гр",5000.0],[73,20.0,"гр",3500.0],[76,5.0,"гр",1000.0],[78,0.2,"гр",15000.0]]],[169,"Төв","Гуляш, жигнэсэн мах",18900.0,261.0,[[0,190.0,"гр",11000.0],[52,10.0,"гр",1500.0],[73,5.0,"гр",3500.0],[76,2.0,"гр",1000.0],[81,0.5,"гр",20000.0],[84,5.0,"гр",0.0],[90,10.0,"гр",0.0]]],[170,"Төв","Соус бєєрєнхий мах ш",0.0,0.0,[[26,1.0,"ш",0.0],[27,10.0,"гр",0.0],[52,10.0,"гр",1500.0],[57,15.0,"гр",5000.0],[62,30.0,"гр",5000.0],[73,20.0,"гр",3500.0],[76,5.0,"гр",1000.0],[78,2.0,"гр",15000.0],[82,1.0,"гр",15000.0],[88,2.0,"гр",0.0],[90,10.0,"гр",0.0],[98,5.0,"гр",4000.0]]],[171,"Төв","Англи өглөөний цай",0.0,0.0,[[12,100.0,"гр",8000.0],[14,65.0,"гр",8000.0],[34,43.0,"гр",7820.0],[58,30.0,"гр",5000.0],[64,5.0,"гр",5000.0],[73,5.0,"гр",3500.0],[76,1.0,"гр",1000.0],[96,0.05,"гр",15000.0],[103,0.04,"ш",2000.0]]],[172,"Төв","Гуляш, жигнэсэн мах",0.0,0.0,[[0,190.0,"гр",11000.0],[52,10.0,"гр",1500.0],[73,5.0,"гр",3500.0],[76,2.0,"гр",1000.0],[81,0.5,"гр",20000.0],[84,5.0,"гр",0.0],[90,10.0,"гр",0.0]]],[173,"Төв","Жигнэсэн мах",0.0,0.0,[[0,180.0,"гр",11000.0],[27,5.0,"гр",0.0],[52,5.0,"гр",1500.0],[73,5.0,"гр",3500.0],[76,2.0,"гр",1000.0],[82,0.5,"гр",15000.0],[83,5.0,"гр",0.0],[90,3.0,"гр",0.0]]],[174,"Төв","Єндєгтэй бифштекс",18500.0,92.0,[[23,1000.0,"гр",0.0],[27,10.0,"гр",0.0],[34,43.0,"гр",7820.0],[37,1.0,"гр",1600.0],[73,10.0,"гр",3500.0],[76,2.0,"гр",1000.0],[78,0.1,"гр",15000.0],[88,2.0,"гр",0.0],[90,5.0,"гр",0.0]]],[175,"Төв","Өндөг будаатай хуурга",14500.0,0.0,[[0,120.0,"гр",11000.0],[31,100.0,"гр",2500.0],[34,43.0,"гр",7820.0],[50,30.0,"гр",1500.0],[57,20.0,"гр",5000.0],[59,30.0,"гр",5000.0],[73,15.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,0.5,"гр",15000.0],[82,0.5,"гр",15000.0],[97,1.0,"гр",7000.0]]],[176,"Төв","Котлет",16900.0,760.0,[[22,1.0,"ш",0.0],[27,5.0,"гр",0.0],[52,5.0,"гр",1500.0],[73,3.0,"гр",3500.0],[76,2.0,"гр",1000.0],[81,0.5,"гр",20000.0],[84,3.0,"гр",0.0],[90,3.0,"гр",0.0]]],[177,"Төв","Люля кебаб",0.0,0.0,[[21,1.0,"ш",0.0]]],[178,"Төв","Котлет",0.0,0.0,[[22,1.0,"ш",0.0],[27,5.0,"гр",0.0],[52,5.0,"гр",1500.0],[73,3.0,"гр",3500.0],[76,2.0,"гр",1000.0],[81,0.5,"гр",20000.0],[84,3.0,"гр",0.0],[90,3.0,"гр",0.0]]],[179,"Төв","Тефтель",16000.0,0.0,[[25,1.0,"ш",11000.0],[27,10.0,"гр",0.0],[52,5.0,"гр",1500.0],[73,5.0,"гр",3500.0],[76,1.0,"гр",1000.0],[78,0.1,"гр",15000.0],[90,10.0,"гр",0.0]]],[180,"Төв","Төмсний хучмал",16000.0,156.0,[[0,120.0,"гр",11000.0],[28,8.0,"гр",1300.0],[31,60.0,"гр",2500.0],[34,8.0,"гр",7820.0],[41,20.0,"гр",2500.0],[48,250.0,"гр",1200.0],[52,15.0,"гр",1500.0],[74,15.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,1.0,"гр",15000.0],[82,0.1,"гр",15000.0],[91,14.9,"гр",3500.0]]],[181,"Төв","Тефтель /гурвалжин будаатай/",16000.0,293.0,[[25,1.0,"ш",11000.0],[27,10.0,"гр",0.0],[52,10.0,"гр",1500.0],[73,5.0,"гр",3500.0],[76,1.0,"гр",1000.0],[78,0.1,"гр",15000.0],[90,10.0,"гр",0.0]]],[182,"Төв","Терияки соустай тахиа /Чихэрлэг/",0.0,0.0,[[12,380.0,"гр",8000.0],[73,5.0,"гр",3500.0],[76,2.0,"гр",1000.0],[88,10.0,"гр",0.0]]],[183,"Төв","Терияки соустай тахиа /Чихэрлэг/",0.0,0.0,[[12,380.0,"гр",8000.0],[73,5.0,"гр",3500.0],[76,2.0,"гр",1000.0],[88,10.0,"гр",0.0]]],[184,"Төв","Гахайн мах",0.0,0.0,[[5,180.0,"гр",12000.0],[31,70.0,"гр",2500.0],[48,100.0,"гр",1200.0],[50,20.0,"гр",1500.0],[52,20.0,"гр",1500.0],[55,3.0,"гр",8000.0],[59,20.0,"гр",5000.0],[73,10.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,0.1,"гр",15000.0],[94,10.0,"гр",10000.0]]],[185,"Төв","Соус бєєрєнхий мах",0.0,0.0,[[26,0.16,"ш",0.0],[27,5.0,"гр",0.0],[52,5.0,"гр",1500.0],[73,3.0,"гр",3500.0],[76,2.0,"гр",1000.0],[81,0.5,"гр",20000.0],[83,3.0,"гр",0.0],[90,3.0,"гр",0.0]]],[186,"Төв","Нарийн махан хуурга",18900.0,332.0,[[0,190.0,"гр",11000.0],[27,10.0,"гр",0.0],[52,10.0,"гр",1500.0],[73,5.0,"гр",3500.0],[76,2.0,"гр",1000.0],[81,0.5,"гр",20000.0],[88,5.0,"гр",0.0]]],[187,"Төв","Хачир",0.0,475.0,[[31,120.0,"гр",2500.0],[74,5.0,"гр",3500.0],[76,1.0,"гр",1000.0]]],[188,"Төв","Нэргүй хоол (Мөр 207)",0.0,175.0,[[37,1.0,"гр",1600.0],[49,60.0,"гр",1500.0],[50,10.0,"гр",1500.0],[52,5.0,"гр",1500.0],[57,10.0,"гр",5000.0],[73,5.0,"гр",3500.0],[76,2.0,"гр",1000.0],[79,1.0,"гр",10000.0]]],[189,"Төв","Нэргүй хоол (Мөр 208)",0.0,250.0,[[41,10.0,"гр",2500.0],[48,90.0,"гр",1200.0],[74,10.0,"гр",3500.0],[76,1.0,"гр",1000.0]]],[190,"Төв","Нэргүй хоол (Мөр 209)",0.0,225.0,[[48,120.0,"гр",1200.0],[52,5.0,"гр",1500.0],[73,10.0,"гр",3500.0],[76,1.0,"гр",1000.0]]],[191,"Төв","Нэргүй хоол (Мөр 210)",0.0,150.0,[[50,40.0,"гр",1500.0],[52,10.0,"гр",1500.0],[55,1.0,"гр",8000.0],[73,3.0,"гр",3500.0],[76,0.5,"гр",1000.0],[78,0.5,"гр",15000.0]]],[192,"Төв","Нэргүй хоол (Мөр 211)",0.0,75.0,[[37,1.0,"гр",1600.0],[49,40.0,"гр",1500.0],[50,15.0,"гр",1500.0],[52,5.0,"гр",1500.0],[55,10.0,"гр",8000.0],[73,5.0,"гр",3500.0],[76,2.0,"гр",1000.0],[78,0.5,"гр",15000.0]]],[193,"Төв","Нэргүй хоол (Мөр 212)",0.0,75.0,[[37,1.0,"гр",1600.0],[49,45.0,"гр",1500.0],[51,10.0,"гр",2500.0],[73,2.0,"гр",3500.0],[76,1.0,"гр",1000.0],[78,0.01,"гр",15000.0],[79,1.0,"гр",10000.0]]],[194,"Төв","Цуйван  /үндсэн/",16000.0,218.0,[[0,90.0,"гр",11000.0],[29,180.0,"гр",2000.0],[49,100.0,"гр",1500.0],[50,30.0,"гр",1500.0],[52,15.0,"гр",1500.0],[53,5.0,"гр",5000.0],[55,3.0,"гр",8000.0],[73,20.0,"гр",3500.0],[76,3.0,"гр",1000.0],[78,1.0,"гр",15000.0],[97,2.0,"гр",7000.0]]],[195,"Төв","Бууз",0.0,0.0,[[0,26.0,"гр",11000.0],[27,30.0,"гр",0.0],[34,2.0,"гр",7820.0],[52,50.0,"гр",1500.0],[55,3.0,"гр",8000.0],[73,1.0,"гр",3500.0],[76,2.0,"гр",1000.0]]],[196,"Төв","Бууз - бэлэн",0.0,0.0,[[17,1.0,"ш",0.0],[91,5.0,"гр",3500.0]]],[197,"Төв","Мантуу",1000.0,6.0,[[27,50.0,"гр",0.0],[37,1.0,"гр",1600.0],[73,1.0,"гр",3500.0],[76,1.0,"гр",1000.0],[99,1.0,"гр",12000.0]]],[198,"Төв","Талх",0.0,0.0,[]],[199,"Төв","Чацаргана",0.0,0.0,[[37,20.0,"гр",1600.0],[40,30.0,"гр",8000.0]]],[200,"Төв","Сїїтэй цай",1200.0,0.0,[[41,42.0,"гр",2500.0],[76,3.0,"гр",1000.0],[114,2.0,"гр",0.0]]],[201,"Төв","Хуушуур сет",0.0,0.0,[[0,36.0,"гр",11000.0],[34,43.0,"гр",7820.0],[57,25.0,"гр",5000.0],[58,25.0,"гр",5000.0],[64,10.0,"гр",5000.0],[69,2.0,"гр",0.0],[102,60.0,"гр",0.0]]],[202,"Төв","Пирошки бууз сэт",0.0,0.0,[]],[203,"Төв","Аарц",0.0,0.0,[[27,15.0,"гр",0.0],[37,30.0,"гр",1600.0],[39,50.0,"гр",4500.0],[41,30.0,"гр",2500.0],[74,5.0,"гр",3500.0],[76,1.0,"гр",1000.0]]],[204,"Төв","Махан салаттай",0.0,0.0,[[0,100.0,"гр",11000.0],[41,42.0,"гр",2500.0],[91,15.0,"гр",3500.0]]],[205,"Төв","Оройн хоол 2 Гуляш талхтай",0.0,0.0,[[41,42.0,"гр",2500.0],[55,1.0,"гр",8000.0]]],[206,"Төв","Оройн хоол 3 Соустай Б мах",0.0,0.0,[[41,42.0,"гр",2500.0]]],[207,"Төв","Бүтэн өдрийн сет хоол 1",0.0,0.0,[[32,50.0,"гр",3600.0],[34,86.0,"гр",7820.0],[37,40.0,"гр",1600.0],[40,30.0,"гр",8000.0],[41,92.0,"гр",2500.0],[48,150.0,"гр",1200.0],[49,80.0,"гр",1500.0],[50,20.0,"гр",1500.0],[53,3.0,"гр",5000.0],[55,2.0,"гр",8000.0],[57,20.0,"гр",5000.0],[69,5.0,"гр",0.0],[77,1.5,"гр",2500.0],[82,0.5,"гр",15000.0],[91,3.0,"гр",3500.0],[97,0.5,"гр",7000.0]]],[208,"Төв","Бүтэн өдрийн сет хоол 2",0.0,0.0,[[23,120.0,"гр",0.0],[32,100.0,"гр",3600.0],[34,43.0,"гр",7820.0],[37,30.0,"гр",1600.0],[39,30.0,"гр",4500.0],[41,84.0,"гр",2500.0],[48,100.0,"гр",1200.0],[49,80.0,"гр",1500.0],[50,70.0,"гр",1500.0],[53,5.0,"гр",5000.0],[55,1.0,"гр",8000.0],[62,30.0,"гр",5000.0],[77,1.5,"гр",2500.0],[82,2.5,"гр",15000.0],[97,1.0,"гр",7000.0]]],[209,"Төв","Бүтэн өдрийн сет хоол 3",0.0,0.0,[[32,60.0,"гр",3600.0],[34,43.0,"гр",7820.0],[37,50.0,"гр",1600.0],[40,30.0,"гр",8000.0],[41,114.0,"гр",2500.0],[48,230.0,"гр",1200.0],[49,200.0,"гр",1500.0],[50,70.0,"гр",1500.0],[53,10.0,"гр",5000.0],[55,4.0,"гр",8000.0],[62,10.0,"гр",5000.0],[77,3.0,"гр",2500.0],[82,2.0,"гр",15000.0],[97,2.0,"гр",7000.0]]],[210,"Төв","Бүтэн өдрийн сет хоол 4",0.0,0.0,[[23,120.0,"гр",0.0],[32,60.0,"гр",3600.0],[34,44.0,"гр",7820.0],[37,25.0,"гр",1600.0],[39,30.0,"гр",4500.0],[41,522.0,"гр",2500.0],[48,100.0,"гр",1200.0],[49,80.0,"гр",1500.0],[50,20.0,"гр",1500.0],[55,1.0,"гр",8000.0],[57,20.0,"гр",5000.0],[69,5.0,"гр",0.0],[77,1.1,"гр",2500.0],[82,1.0,"гр",15000.0],[91,3.0,"гр",3500.0],[97,2.0,"гр",7000.0]]],[211,"Төв","Сїїтэй цай",0.0,0.0,[[3,10.0,"гр",0.0],[41,45.0,"гр",2500.0],[76,2.0,"гр",1000.0]]],[212,"Төв","Хоолны сав",0.0,0.0,[]],[213,"Төв","Хоолны сав",0.0,0.0,[]],[214,"Төв","Чимэглэл",0.0,0.0,[[58,150.0,"гр",5000.0]]],[215,"Төв","Цагаалга",0.0,0.0,[]],[216,"Төв","Том жигнэсэн мах",0.0,0.0,[[37,2.0,"гр",1600.0],[41,5.0,"гр",2500.0],[48,100.0,"гр",1200.0],[50,20.0,"гр",1500.0],[70,20.0,"гр",5600.0],[76,3.0,"гр",1000.0],[84,5.0,"гр",0.0]]],[217,"Төв","Хуйцаа",0.0,0.0,[[48,100.0,"гр",1200.0],[49,60.0,"гр",1500.0],[50,10.0,"гр",1500.0],[53,3.0,"гр",5000.0],[76,2.0,"гр",1000.0],[77,1.0,"гр",2500.0],[82,3.0,"гр",15000.0],[97,3.0,"гр",7000.0]]],[218,"Төв","Үзэмтэй бэрээс",0.0,0.0,[[37,8.0,"гр",1600.0],[39,10.0,"гр",4500.0],[76,1.0,"гр",1000.0]]],[219,"Төв","Грек салат",0.0,0.0,[[34,20.0,"гр",7820.0],[37,2.0,"гр",1600.0],[48,60.0,"гр",1200.0],[50,15.0,"гр",1500.0],[56,25.0,"гр",10300.0],[70,10.0,"гр",5600.0],[76,2.0,"гр",1000.0],[78,0.5,"гр",15000.0],[92,30.0,"гр",6500.0]]],[220,"Төв","Мантуу",0.0,0.0,[[76,3.0,"гр",1000.0]]],[221,"Төв","Цай",0.0,0.0,[[41,50.0,"гр",2500.0],[76,1.0,"гр",1000.0]]],[222,"Ресторан","Нэргүй хоол (Мөр 242)",18500.0,20.0,[[0,190.0,"гр",11000.0],[31,40.0,"гр",2500.0],[32,20.0,"гр",3600.0],[41,10.0,"гр",2500.0],[48,120.0,"гр",1200.0],[52,20.0,"гр",1500.0],[56,20.0,"гр",10300.0],[59,20.0,"гр",5000.0],[61,20.0,"гр",5000.0],[62,20.0,"гр",5000.0],[64,10.0,"гр",5000.0],[73,10.0,"гр",3500.0],[74,10.0,"гр",3500.0],[76,3.0,"гр",1000.0],[81,0.5,"гр",20000.0],[83,5.0,"гр",0.0],[84,5.0,"гр",0.0]]],[223,"Ресторан","Үхрийн шарсан хавирга",0.0,0.0,[[0,280.0,"гр",11000.0],[27,80.0,"гр",0.0],[48,150.0,"гр",1200.0],[50,60.0,"гр",1500.0],[52,15.0,"гр",1500.0],[53,10.0,"гр",5000.0],[55,2.0,"гр",8000.0],[57,40.0,"гр",5000.0],[73,5.0,"гр",3500.0],[76,1.0,"гр",1000.0],[82,1.0,"гр",15000.0],[84,5.0,"гр",0.0],[97,5.0,"гр",7000.0]]],[224,"Ресторан","Шинэ ногооны салад",0.0,0.0,[[13,60.0,"гр",9000.0],[52,10.0,"гр",1500.0],[57,50.0,"гр",5000.0],[58,50.0,"гр",5000.0],[64,20.0,"гр",5000.0],[66,20.0,"гр",5000.0],[69,5.0,"гр",0.0],[73,10.0,"гр",3500.0],[76,2.0,"гр",1000.0],[78,0.5,"гр",15000.0],[79,0.5,"гр",10000.0],[80,1.0,"гр",0.0]]],[225,"Ресторан","Кофе брейк",0.0,0.0,[[15,40.0,"гр",9000.0],[57,30.0,"гр",5000.0],[62,10.0,"гр",5000.0],[69,5.0,"гр",0.0],[92,15.0,"гр",6500.0]]],[226,"Ресторан","Тахиан махан филле",18000.0,126.0,[[12,400.0,"гр",8000.0],[31,60.0,"гр",2500.0],[48,100.0,"гр",1200.0],[52,30.0,"гр",1500.0],[61,20.0,"гр",5000.0],[62,20.0,"гр",5000.0],[64,20.0,"гр",5000.0],[73,20.0,"гр",3500.0],[74,5.0,"гр",3500.0],[76,3.0,"гр",1000.0],[88,15.0,"гр",0.0]]],[227,"Ресторан","Тахиан махан филле",0.0,0.0,[[12,400.0,"гр",8000.0],[31,60.0,"гр",2500.0],[48,100.0,"гр",1200.0],[52,30.0,"гр",1500.0],[61,20.0,"гр",5000.0],[62,20.0,"гр",5000.0],[64,20.0,"гр",5000.0],[73,20.0,"гр",3500.0],[74,5.0,"гр",3500.0],[76,3.0,"гр",1000.0],[88,15.0,"гр",0.0]]],[228,"Ресторан","Хулууны зутан",0.0,0.0,[[55,3.0,"гр",8000.0],[58,10.0,"гр",5000.0],[62,270.0,"гр",5000.0],[76,2.0,"гр",1000.0],[78,0.5,"гр",15000.0]]],[229,"Ресторан","Тахианы махтай цезерь салат",0.0,0.0,[[13,60.0,"гр",9000.0],[52,10.0,"гр",1500.0],[57,40.0,"гр",5000.0],[58,40.0,"гр",5000.0],[64,15.0,"гр",5000.0],[66,15.0,"гр",5000.0],[69,5.0,"гр",0.0],[71,10.0,"гр",17500.0],[73,10.0,"гр",3500.0],[75,2.0,"гр",8000.0],[78,0.1,"гр",15000.0],[89,20.0,"гр",0.0]]],[230,"Ресторан","Тахианы махтай цезерь салат",0.0,0.0,[[13,60.0,"гр",9000.0],[52,10.0,"гр",1500.0],[57,40.0,"гр",5000.0],[58,40.0,"гр",5000.0],[64,15.0,"гр",5000.0],[66,15.0,"гр",5000.0],[69,5.0,"гр",0.0],[71,10.0,"гр",17500.0],[73,10.0,"гр",3500.0],[75,2.0,"гр",8000.0],[78,0.1,"гр",15000.0],[89,20.0,"гр",0.0]]],[231,"Ресторан","Хоолны сав",500.0,1209.0,[]],[232,"Ресторан","талх",0.0,0.0,[[123,1.0,"ш",0.0]]],[233,"Ресторан","моко пирожин",0.0,0.0,[[100,1.0,"ш",0.0]]],[234,"Ресторан","5-Цулын шөл",0.0,0.0,[]],[235,"Ресторан","5-цулын бууз",0.0,0.0,[]],[236,"Ресторан","гүзээний бууз",0.0,0.0,[]],[237,"Ресторан","5цулын хуушуур",0.0,0.0,[]]]};
+
+function normalizeIngUnit(rawUnit) {
+  const u = String(rawUnit || "").trim().toLowerCase();
+  if (u === "ш" || u === "ширхэг") return "ш";
+  if (u === "л" || u === "литр") return "л";
+  return "кг";
+}
+
+function getUnitDisplayLabel(u) {
+  if (u === "ш") return "ширхэг";
+  if (u === "л") return "литр";
+  return "кг";
+}
+
+function getSmallUnitLabel(u) {
+  if (u === "ш") return "ш";
+  if (u === "л") return "мл";
+  return "гр";
+}
+
+const defaultIngPrices = DB.ings.map(x => x[2]);
+const defaultIngUnits = DB.ings.map(x => normalizeIngUnit(x[1]));
+
+let ings = DB.ings.map((x, idx) => ({
+  id: idx,
+  name: x[0],
+  unit: normalizeIngUnit(x[1]),
+  price: Number(x[2]) || 0,
+  begQty: 0,
+  inQty: 0,
+  usageCount: 0,
+  isCustom: false
+}));
+
+let dishes = DB.dishes.map((d, idx) => {
+  const items = d[5].map(it => {
+    const ingId = it[0];
+    const ingUnit = ings[ingId] ? ings[ingId].unit : normalizeIngUnit(it[2]);
+    return {
+      ingId: ingId,
+      qty: Number(it[1]) || 0,
+      unit: getSmallUnitLabel(ingUnit)
+    };
+  });
+  return {
+    id: idx,
+    no: d[0],
+    branch: d[1],
+    name: d[2],
+    sellPrice: Number(d[3]) || 0,
+    defaultSellPrice: Number(d[3]) || 0,
+    defaultPortz: Number(d[4]) || 0,
+    portz: 0,
+    items: items,
+    defaultItems: JSON.parse(JSON.stringify(items)),
+    gramOutput: 0,
+    unitMatCost: 0,
+    unitOverhead: 0,
+    unitTotalCost: 0,
+    isCustom: false
+  };
+});
+
+let unmatchedRows = [];
+let aggIngredients = [];
+let currentEditingDishId = null;
+let draftDishItems = [];
+let pendingUnmatchedIdx = null;
+
+// --- SNAPSHOT HISTORY STATE ---
+let savedSnapshots = [];
+let activeSnapshotId = "";
+
+function refreshIngUsageCounts() {
+  ings.forEach(ing => { ing.usageCount = 0; });
+  dishes.forEach(d => {
+    d.items.forEach(it => {
+      if (ings[it.ingId]) ings[it.ingId].usageCount++;
+    });
+  });
+}
+
+function updateBranchFilterOptions() {
+  const sel = document.getElementById("branchFilter");
+  if (!sel) return;
+  const currentVal = sel.value || "ALL";
+  const counts = {};
+  dishes.forEach(d => {
+    const br = d.branch || "Бусад";
+    counts[br] = (counts[br] || 0) + 1;
+  });
+
+  let html = `<option value="ALL">Бүх салбар (${dishes.length} хоол)</option>`;
+  Object.keys(counts).forEach(br => {
+    html += `<option value="${br}">${br} (${counts[br]} хоол)</option>`;
+  });
+  sel.innerHTML = html;
+  if (currentVal === "ALL" || counts[currentVal]) {
+    sel.value = currentVal;
+  } else {
+    sel.value = "ALL";
+  }
+
+  const dl = document.getElementById("branchSuggestions");
+  if (dl) {
+    dl.innerHTML = Object.keys(counts).map(br => `<option value="${br}">`).join("");
+  }
+}
+
+function formatDateTimeShort(isoStr) {
+  const d = isoStr ? new Date(isoStr) : new Date();
+  if (isNaN(d)) return "";
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  const hh = String(d.getHours()).padStart(2, "0");
+  const min = String(d.getMinutes()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+}
+
+function buildCurrentPortzMap() {
+  const map = {};
+  dishes.forEach(d => {
+    if (d.portz > 0) map[d.id] = d.portz;
+  });
+  return map;
+}
+
+function buildCurrentIngMovementMap() {
+  const map = {};
+  ings.forEach(ing => {
+    if ((ing.begQty || 0) !== 0 || (ing.inQty || 0) !== 0) {
+      map[ing.id] = { begQty: ing.begQty || 0, inQty: ing.inQty || 0 };
+    }
+  });
+  return map;
+}
+
+function applyPortzMapToDishes(portzMap) {
+  dishes.forEach(d => {
+    d.portz = (portzMap && portzMap[d.id]) ? Number(portzMap[d.id]) : 0;
+  });
+}
+
+function applyIngMovementMap(movMap) {
+  ings.forEach(ing => {
+    if (movMap && movMap[ing.id]) {
+      ing.begQty = Number(movMap[ing.id].begQty) || 0;
+      ing.inQty = Number(movMap[ing.id].inQty) || 0;
+    } else {
+      ing.begQty = 0;
+      ing.inQty = 0;
+    }
+  });
+}
+
+function syncActiveSnapshotFromCurrent() {
+  if (!activeSnapshotId) return;
+  const snap = savedSnapshots.find(s => s.id === activeSnapshotId);
+  if (!snap) return;
+  snap.portzMap = buildCurrentPortzMap();
+  snap.ingMovements = buildCurrentIngMovementMap();
+  snap.unmatchedRows = JSON.parse(JSON.stringify(unmatchedRows));
+  snap.totalPortz = dishes.reduce((sum, d) => sum + d.portz, 0);
+  snap.updatedAt = new Date().toISOString();
+}
+
+function renderHistoryUI() {
+  const sel = document.getElementById("historySelect");
+  const chipsEl = document.getElementById("historyChips");
+  const countEl = document.getElementById("historyCountLabel");
+  const btnRename = document.getElementById("btnRenameSnap");
+  const btnDelete = document.getElementById("btnDeleteSnap");
+  const btnMerge = document.getElementById("btnOpenMerge");
+  const noteEl = document.getElementById("activeWorkspaceNote");
+
+  countEl.textContent = `Нийт ${savedSnapshots.length} түүвэр хадгалагдсан`;
+  btnMerge.style.display = savedSnapshots.length >= 2 ? "inline-flex" : "none";
+
+  let opts = `<option value="">📝 Түр ажлын талбар (Хадгалаагүй)</option>`;
+  savedSnapshots.forEach(s => {
+    const selected = s.id === activeSnapshotId ? "selected" : "";
+    opts += `<option value="${s.id}" ${selected}>📄 ${s.name} (${fmt(s.totalPortz)} порц • ${formatDateTimeShort(s.savedAt)})</option>`;
+  });
+  sel.innerHTML = opts;
+
+  if (activeSnapshotId) {
+    const activeSnap = savedSnapshots.find(s => s.id === activeSnapshotId);
+    btnRename.style.display = "inline-flex";
+    btnDelete.style.display = "inline-flex";
+    if (noteEl && activeSnap) {
+      noteEl.innerHTML = `📌 Идэвхтэй түүвэр: <strong>${activeSnap.name}</strong> — хийсэн өөрчлөлт энэ түүвэрт шууд хадгалагдана`;
+    }
+  } else {
+    btnRename.style.display = "none";
+    btnDelete.style.display = "none";
+    if (noteEl) {
+      noteEl.textContent = "* Шинэ хоол, порц, орлого/зарлага болон орцын өөрчлөлт бүр автоматаар хадгалагдана";
+    }
+  }
+
+  if (savedSnapshots.length === 0) {
+    chipsEl.innerHTML = `<span style="font-size:12px; color:#64748b;">Excel файл оруулахад энд автоматаар жагсаалт үүсэж, хооронд нь дарж шилжих боломжтой болно.</span>`;
+  } else {
+    chipsEl.innerHTML = savedSnapshots.map(s => {
+      const isAct = s.id === activeSnapshotId;
+      return `<div class="hist-chip ${isAct ? 'active' : ''}" onclick="switchHistorySnapshot('${s.id}')">
+        <span>📄 ${s.name}</span>
+        <span style="opacity:0.8; font-weight:500;">(${fmt(s.totalPortz)} порц)</span>
+        <span class="del-x" title="Устгах" onclick="event.stopPropagation(); deleteSnapshotById('${s.id}')">✕</span>
+      </div>`;
+    }).join("");
+  }
+}
+
+function switchHistorySnapshot(snapId) {
+  syncActiveSnapshotFromCurrent();
+
+  activeSnapshotId = snapId || "";
+  if (activeSnapshotId) {
+    const snap = savedSnapshots.find(s => s.id === activeSnapshotId);
+    if (snap) {
+      applyPortzMapToDishes(snap.portzMap);
+      applyIngMovementMap(snap.ingMovements || {});
+      unmatchedRows = JSON.parse(JSON.stringify(snap.unmatchedRows || []));
+      document.getElementById("importStatus").innerHTML = `<div class="alert alert-info">
+        <span>📂 <strong>«${snap.name}»</strong> түүврийг нээлээ (Огноо: ${formatDateTimeShort(snap.savedAt)}, Нийт: <strong>${fmt(snap.totalPortz)}</strong> порц).</span>
+      </div>`;
+    }
+  } else {
+    dishes.forEach(d => { d.portz = 0; });
+    ings.forEach(ing => { ing.begQty = 0; ing.inQty = 0; });
+    unmatchedRows = [];
+    document.getElementById("importStatus").innerHTML = "";
+  }
+
+  renderUnmatchedTable();
+  renderHistoryUI();
+  recalculateAll();
+}
+
+function createNewSnapshot(name, portzMap, unmatchedList, ingMovements = null) {
+  const totalPortz = Object.values(portzMap).reduce((a, b) => a + (Number(b) || 0), 0);
+  const newSnap = {
+    id: "snap_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+    name: name,
+    savedAt: new Date().toISOString(),
+    totalPortz: totalPortz,
+    portzMap: portzMap,
+    ingMovements: ingMovements || buildCurrentIngMovementMap(),
+    unmatchedRows: JSON.parse(JSON.stringify(unmatchedList || []))
+  };
+  savedSnapshots.unshift(newSnap);
+  activeSnapshotId = newSnap.id;
+  renderHistoryUI();
+  return newSnap;
+}
+
+function saveCurrentAsSnapshotPrompt() {
+  const defaultName = `Түүвэр ${formatDateTimeShort(new Date().toISOString())}`;
+  const name = prompt("Энэ түүвэрт өгөх нэрээ бичнэ үү (жишээ нь: 12-р сарын 11 өглөө):", defaultName);
+  if (!name || !name.trim()) return;
+  createNewSnapshot(name.trim(), buildCurrentPortzMap(), unmatchedRows, buildCurrentIngMovementMap());
+  saveStateToStorage();
+  document.getElementById("importStatus").innerHTML = `<div class="alert alert-success">
+    <span>✅ <strong>«${name.trim()}»</strong> нэрээр түүхэнд хадгалагдлаа!</span>
+  </div>`;
+}
+
+function renameActiveSnapshot() {
+  if (!activeSnapshotId) return;
+  const snap = savedSnapshots.find(s => s.id === activeSnapshotId);
+  if (!snap) return;
+  const newName = prompt("Шинэ нэрээ оруулна уу:", snap.name);
+  if (!newName || !newName.trim()) return;
+  snap.name = newName.trim();
+  renderHistoryUI();
+  saveStateToStorage();
+}
+
+function deleteSnapshotById(snapId) {
+  const snap = savedSnapshots.find(s => s.id === snapId);
+  if (!snap) return;
+  if (!confirm(`«${snap.name}» түүврийг хадгалсан жагсаалтаас устгах уу?`)) return;
+  savedSnapshots = savedSnapshots.filter(s => s.id !== snapId);
+  if (activeSnapshotId === snapId) {
+    activeSnapshotId = savedSnapshots.length > 0 ? savedSnapshots[0].id : "";
+    if (activeSnapshotId) {
+      applyPortzMapToDishes(savedSnapshots[0].portzMap);
+      applyIngMovementMap(savedSnapshots[0].ingMovements || {});
+      unmatchedRows = JSON.parse(JSON.stringify(savedSnapshots[0].unmatchedRows || []));
+    } else {
+      dishes.forEach(d => { d.portz = 0; });
+      ings.forEach(ing => { ing.begQty = 0; ing.inQty = 0; });
+      unmatchedRows = [];
+    }
+  }
+  renderUnmatchedTable();
+  renderHistoryUI();
+  recalculateAll();
+}
+
+function deleteActiveSnapshot() {
+  if (activeSnapshotId) deleteSnapshotById(activeSnapshotId);
+}
+
+// --- MERGE MODAL ---
+function openMergeModal() {
+  const listEl = document.getElementById("mergeChecklist");
+  listEl.innerHTML = savedSnapshots.map(s => `
+    <label style="display:flex; align-items:center; justify-content:space-between; padding:8px 10px; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; background:#f8fafc;">
+      <span style="display:flex; align-items:center; gap:8px; font-weight:600;">
+        <input type="checkbox" class="merge-chk" value="${s.id}" checked>
+        <span>📄 ${s.name}</span>
+      </span>
+      <span style="font-size:12px; color:#64748b;">${fmt(s.totalPortz)} порц • ${formatDateTimeShort(s.savedAt)}</span>
+    </label>
+  `).join("");
+  document.getElementById("mergedSnapshotName").value = `Нэгдсэн түүвэр (${formatDateTimeShort(new Date().toISOString())})`;
+  document.getElementById("mergeModal").classList.add("open");
+}
+
+function closeMergeModal() {
+  document.getElementById("mergeModal").classList.remove("open");
+}
+
+function executeMergeSnapshots() {
+  const checkedIds = Array.from(document.querySelectorAll(".merge-chk:checked")).map(el => el.value);
+  if (checkedIds.length < 2) {
+    alert("Нэгтгэхийн тулд дор хаяж 2 түүвэр сонгоно уу.");
+    return;
+  }
+  const mergedMap = {};
+  const mergedMovs = {};
+  checkedIds.forEach((id, idx) => {
+    const snap = savedSnapshots.find(s => s.id === id);
+    if (!snap) return;
+    if (snap.portzMap) {
+      Object.entries(snap.portzMap).forEach(([dId, qty]) => {
+        mergedMap[dId] = (mergedMap[dId] || 0) + (Number(qty) || 0);
+      });
+    }
+    if (snap.ingMovements) {
+      Object.entries(snap.ingMovements).forEach(([iId, mov]) => {
+        if (!mergedMovs[iId]) mergedMovs[iId] = { begQty: 0, inQty: 0 };
+        if (idx === 0) mergedMovs[iId].begQty = Number(mov.begQty) || 0;
+        mergedMovs[iId].inQty += Number(mov.inQty) || 0;
+      });
+    }
+  });
+
+  const nameInput = document.getElementById("mergedSnapshotName").value.trim();
+  const finalName = nameInput || `Нэгдсэн түүвэр (${checkedIds.length} файл)`;
+
+  applyPortzMapToDishes(mergedMap);
+  applyIngMovementMap(mergedMovs);
+  unmatchedRows = [];
+  createNewSnapshot(finalName, mergedMap, [], mergedMovs);
+  closeMergeModal();
+  renderUnmatchedTable();
+  recalculateAll();
+
+  document.getElementById("importStatus").innerHTML = `<div class="alert alert-success">
+    <span>✅ <strong>${checkedIds.length}</strong> түүврийг нэгтгэж <strong>«${finalName}»</strong> нэрээр хадгаллаа!</span>
+  </div>`;
+}
+
+// --- CUSTOM INGREDIENTS & DISHES CREATION ---
+function openNewIngredientModal() {
+  document.getElementById("standaloneIngName").value = "";
+  document.getElementById("standaloneIngUnit").value = "кг";
+  document.getElementById("standaloneIngPrice").value = "0";
+  document.getElementById("newIngModal").classList.add("open");
+  setTimeout(() => document.getElementById("standaloneIngName").focus(), 50);
+}
+
+function closeNewIngredientModal() {
+  document.getElementById("newIngModal").classList.remove("open");
+}
+
+function addIngredientToDatabase(name, unit, price) {
+  const cleanName = String(name || "").trim();
+  if (!cleanName) return null;
+  const existing = ings.find(x => normalizeStr(x.name) === normalizeStr(cleanName));
+  if (existing) {
+    return existing;
+  }
+  const newId = ings.length;
+  const newIng = {
+    id: newId,
+    name: cleanName,
+    unit: normalizeIngUnit(unit),
+    price: Math.max(0, Number(price) || 0),
+    begQty: 0,
+    inQty: 0,
+    usageCount: 0,
+    isCustom: true
+  };
+  ings.push(newIng);
+  return newIng;
+}
+
+function saveStandaloneIngredient() {
+  const name = document.getElementById("standaloneIngName").value.trim();
+  const unit = document.getElementById("standaloneIngUnit").value;
+  const price = parseFloat(document.getElementById("standaloneIngPrice").value) || 0;
+
+  if (!name) {
+    alert("Түүхий эдийн нэрийг оруулна уу.");
+    return;
+  }
+  const existing = ings.find(x => normalizeStr(x.name) === normalizeStr(name));
+  if (existing) {
+    alert(`«${existing.name}» нэртэй түүхий эд санд аль хэдийн байна.`);
+    return;
+  }
+
+  const created = addIngredientToDatabase(name, unit, price);
+  closeNewIngredientModal();
+  recalculateAll();
+  document.getElementById("importStatus").innerHTML = `<div class="alert alert-success">
+    <span>✅ Шинэ түүхий эд <strong>«${created.name}»</strong> (${getUnitDisplayLabel(created.unit)}, ${fmt(created.price)} ₮) санд нэмэгдлээ!</span>
+  </div>`;
+}
+
+function openNewDishModal(prefillName = "", prefillBranch = "", unmatchedIndex = null) {
+  pendingUnmatchedIdx = unmatchedIndex;
+  draftDishItems = [];
+  const currentBranchFilter = document.getElementById("branchFilter").value;
+  const defaultBr = prefillBranch || (currentBranchFilter !== "ALL" ? currentBranchFilter : "Төв");
+
+  document.getElementById("newDishBranch").value = defaultBr;
+  document.getElementById("newDishName").value = prefillName;
+  document.getElementById("newDishSellPrice").value = "0";
+  document.getElementById("quickIngInNewDishBox").style.display = "none";
+  document.getElementById("quickIngName").value = "";
+  document.getElementById("quickIngPrice").value = "";
+  document.getElementById("draftDishQtyInput").value = "";
+
+  populateDraftDishIngSelect();
+  renderDraftDishItems();
+  document.getElementById("newDishModal").classList.add("open");
+  setTimeout(() => document.getElementById("newDishName").focus(), 50);
+}
+
+function closeNewDishModal() {
+  pendingUnmatchedIdx = null;
+  document.getElementById("newDishModal").classList.remove("open");
+}
+
+function populateDraftDishIngSelect(selectedId = null) {
+  const sel = document.getElementById("draftDishIngSelect");
+  sel.innerHTML = ings.map(ing => `<option value="${ing.id}" ${ing.id === selectedId ? "selected" : ""}>${ing.name} (${getUnitDisplayLabel(ing.unit)} / ${getSmallUnitLabel(ing.unit)}) — ${fmt(ing.price, 0)} ₮</option>`).join("");
+}
+
+function toggleQuickIngInNewDish() {
+  const box = document.getElementById("quickIngInNewDishBox");
+  box.style.display = box.style.display === "none" ? "block" : "none";
+  if (box.style.display === "block") {
+    document.getElementById("quickIngName").focus();
+  }
+}
+
+function createQuickIngredientForNewDish() {
+  const name = document.getElementById("quickIngName").value.trim();
+  const unit = document.getElementById("quickIngUnit").value;
+  const price = parseFloat(document.getElementById("quickIngPrice").value) || 0;
+  if (!name) {
+    alert("Шинэ түүхий эдийн нэрийг бичнэ үү.");
+    return;
+  }
+  const ing = addIngredientToDatabase(name, unit, price);
+  populateDraftDishIngSelect(ing.id);
+  document.getElementById("quickIngName").value = "";
+  document.getElementById("quickIngPrice").value = "";
+  document.getElementById("quickIngInNewDishBox").style.display = "none";
+  document.getElementById("draftDishQtyInput").focus();
+}
+
+function addDraftDishItem() {
+  const ingId = parseInt(document.getElementById("draftDishIngSelect").value, 10);
+  const qty = parseFloat(document.getElementById("draftDishQtyInput").value);
+  if (isNaN(qty) || qty <= 0) {
+    alert("Орцын хэмжээг 0-ээс их тоогоор оруулна уу.");
+    return;
+  }
+  const ing = ings[ingId];
+  if (!ing) return;
+  const existing = draftDishItems.find(it => it.ingId === ingId);
+  if (existing) {
+    existing.qty += qty;
+  } else {
+    draftDishItems.push({
+      ingId: ingId,
+      qty: qty,
+      unit: getSmallUnitLabel(ing.unit)
+    });
+  }
+  document.getElementById("draftDishQtyInput").value = "";
+  renderDraftDishItems();
+}
+
+function updateDraftDishItemQty(idx, val) {
+  if (!draftDishItems[idx]) return;
+  draftDishItems[idx].qty = Math.max(0, parseFloat(val) || 0);
+  renderDraftDishItems();
+}
+
+function removeDraftDishItem(idx) {
+  draftDishItems.splice(idx, 1);
+  renderDraftDishItems();
+}
+
+function renderDraftDishItems() {
+  const tbody = document.getElementById("draftDishItemsTbody");
+  const summaryEl = document.getElementById("draftDishSummary");
+  const overheadRate = (parseFloat(document.getElementById("overheadPct").value) || 0) / 100;
+
+  let gramSum = 0;
+  let matCost = 0;
+
+  if (draftDishItems.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" class="center" style="padding:16px; color:#64748b;">Дээрх хэсгээс түүхий эд болон хэмжээг сонгож «+ Орц нэмэх» дарна уу.</td></tr>`;
+  } else {
+    tbody.innerHTML = draftDishItems.map((it, idx) => {
+      const ing = ings[it.ingId];
+      const price = ing ? ing.price : 0;
+      const ingUnit = ing ? ing.unit : "кг";
+      const smallUnit = getSmallUnitLabel(ingUnit);
+      const cost = ingUnit === "ш" ? it.qty * price : (it.qty / 1000) * price;
+      if (ingUnit !== "ш") gramSum += it.qty;
+      matCost += cost;
+      return `<tr>
+        <td class="center">${idx + 1}</td>
+        <td style="font-weight:600;">${ing ? ing.name : "-"}</td>
+        <td class="center">${getUnitDisplayLabel(ingUnit)} (${smallUnit})</td>
+        <td class="num">
+          <input type="number" class="qty-input" style="width:85px;" value="${it.qty}" min="0" step="0.1"
+            onchange="updateDraftDishItemQty(${idx}, this.value)">
+        </td>
+        <td class="num">${fmt(price, 0)} ₮</td>
+        <td class="num" style="font-weight:700;">${fmt(cost, 1)} ₮</td>
+        <td class="center">
+          <button type="button" class="btn btn-sm btn-danger-outline" style="padding:3px 7px;" onclick="removeDraftDishItem(${idx})">✕</button>
+        </td>
+      </tr>`;
+    }).join("");
+  }
+
+  const overheadCost = matCost * overheadRate;
+  const totalCost = matCost + overheadCost;
+  summaryEl.innerHTML = `
+    <div><strong>Нийт гарц:</strong> ${fmt(gramSum, 0)} гр</div>
+    <div><strong>1 порц материал:</strong> ${fmt(matCost, 1)} ₮</div>
+    <div><strong>Нэмэгдэл зардал (${(overheadRate * 100).toFixed(0)}%):</strong> ${fmt(overheadCost, 1)} ₮</div>
+    <div><strong>1 порц нийт өртөг:</strong> <span style="color:#0f766e; font-weight:800;">${fmt(totalCost, 1)} ₮</span></div>
+  `;
+}
+
+function saveNewDish() {
+  const branch = document.getElementById("newDishBranch").value.trim() || "Төв";
+  const name = document.getElementById("newDishName").value.trim();
+  const sellPrice = Math.max(0, parseFloat(document.getElementById("newDishSellPrice").value) || 0);
+
+  if (!name) {
+    alert("Шинэ хоолны нэрийг заавал оруулна уу.");
+    return;
+  }
+
+  const maxId = dishes.reduce((m, d) => Math.max(m, d.id), -1);
+  const maxNo = dishes.reduce((m, d) => Math.max(m, Number(d.no) || 0), 0);
+
+  let initialPortz = 0;
+  if (pendingUnmatchedIdx !== null && unmatchedRows[pendingUnmatchedIdx]) {
+    initialPortz = unmatchedRows[pendingUnmatchedIdx].qty || 0;
+    unmatchedRows.splice(pendingUnmatchedIdx, 1);
+  }
+
+  const newDish = {
+    id: maxId + 1,
+    no: maxNo + 1,
+    branch: branch,
+    name: name,
+    sellPrice: sellPrice,
+    defaultSellPrice: sellPrice,
+    defaultPortz: 0,
+    portz: initialPortz,
+    items: JSON.parse(JSON.stringify(draftDishItems)),
+    defaultItems: JSON.parse(JSON.stringify(draftDishItems)),
+    gramOutput: 0,
+    unitMatCost: 0,
+    unitOverhead: 0,
+    unitTotalCost: 0,
+    isCustom: true
+  };
+
+  dishes.push(newDish);
+  refreshIngUsageCounts();
+  updateBranchFilterOptions();
+  closeNewDishModal();
+  renderUnmatchedTable();
+  recalculateAll();
+
+  document.getElementById("importStatus").innerHTML = `<div class="alert alert-success">
+    <span>✅ Шинэ хоол <strong>«[${newDish.branch}] ${newDish.name}»</strong> (${newDish.items.length} орцтой) амжилттай нэмэгдэж хадгалагдлаа!</span>
+  </div>`;
+}
+
+function deleteCustomDish(dishId) {
+  const d = dishes.find(x => x.id === dishId);
+  if (!d || !d.isCustom) return;
+  if (!confirm(`Гараар нэмсэн «${d.name}» хоолыг устгах уу?`)) return;
+  dishes = dishes.filter(x => x.id !== dishId);
+  savedSnapshots.forEach(s => {
+    if (s.portzMap && s.portzMap[dishId] !== undefined) {
+      delete s.portzMap[dishId];
+      s.totalPortz = Object.values(s.portzMap).reduce((a, b) => a + (Number(b) || 0), 0);
+    }
+  });
+  refreshIngUsageCounts();
+  updateBranchFilterOptions();
+  recalculateAll();
+}
+
+function deleteCustomIngredient(ingId) {
+  const ing = ings[ingId];
+  if (!ing || !ing.isCustom) return;
+  if (ing.usageCount > 0) {
+    alert(`«${ing.name}» түүхий эд ${ing.usageCount} хоолны орцонд орсон тул эхлээд тухайн хоолнуудын орцноос хасна уу.`);
+    return;
+  }
+  if (!confirm(`Гараар нэмсэн «${ing.name}» түүхий эдийг устгах уу?`)) return;
+  ings.splice(ingId, 1);
+  ings.forEach((item, idx) => { item.id = idx; });
+  dishes.forEach(d => {
+    d.items.forEach(it => {
+      if (it.ingId > ingId) it.ingId -= 1;
+    });
+  });
+  refreshIngUsageCounts();
+  recalculateAll();
+}
+
+// --- LOCALSTORAGE PERSISTENCE ---
+function showSaveIndicator(text) {
+  const badge = document.getElementById("saveStatusBadge");
+  if (!badge) return;
+  badge.textContent = text;
+  badge.style.background = "rgba(16, 185, 129, 0.35)";
+  setTimeout(() => {
+    badge.style.background = "rgba(16, 185, 129, 0.22)";
+  }, 600);
+}
+
+function getSerializableState() {
+  syncActiveSnapshotFromCurrent();
+  return {
+    version: 4,
+    savedAt: new Date().toISOString(),
+    overheadPct: parseFloat(document.getElementById("overheadPct").value) || 0,
+    matchMode: document.getElementById("matchMode").value,
+    ingPrices: ings.map(x => x.price),
+    ingUnits: ings.map(x => x.unit),
+    ingMovements: buildCurrentIngMovementMap(),
+    customIngredients: ings.filter(x => x.isCustom).map(x => ({
+      id: x.id,
+      name: x.name,
+      unit: x.unit,
+      price: x.price
+    })),
+    dishes: dishes.map(d => ({
+      id: d.id,
+      no: d.no,
+      branch: d.branch,
+      name: d.name,
+      sellPrice: d.sellPrice,
+      portz: d.portz,
+      items: d.items,
+      isCustom: !!d.isCustom
+    })),
+    unmatchedRows: unmatchedRows,
+    activeSnapshotId: activeSnapshotId,
+    savedSnapshots: savedSnapshots
+  };
+}
+
+function saveStateToStorage() {
+  try {
+    const state = getSerializableState();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    const ss = String(now.getSeconds()).padStart(2, "0");
+    showSaveIndicator(`💾 Хадгалагдсан (${hh}:${mm}:${ss})`);
+  } catch (e) {
+    console.error("LocalStorage save error:", e);
+  }
+}
+
+function applySavedState(state) {
+  if (!state || typeof state !== "object") return false;
+  if (state.overheadPct !== undefined) {
+    document.getElementById("overheadPct").value = state.overheadPct;
+  }
+  if (state.matchMode) {
+    document.getElementById("matchMode").value = state.matchMode;
+  }
+  if (Array.isArray(state.customIngredients)) {
+    state.customIngredients.forEach(ci => {
+      if (!ings.find(x => normalizeStr(x.name) === normalizeStr(ci.name))) {
+        addIngredientToDatabase(ci.name, ci.unit, ci.price);
+      }
+    });
+  }
+  if (Array.isArray(state.ingPrices)) {
+    state.ingPrices.forEach((p, idx) => {
+      if (ings[idx]) ings[idx].price = Number(p) || 0;
+    });
+  }
+  if (Array.isArray(state.ingUnits)) {
+    state.ingUnits.forEach((u, idx) => {
+      if (ings[idx]) ings[idx].unit = normalizeIngUnit(u);
+    });
+  }
+  if (state.ingMovements) {
+    applyIngMovementMap(state.ingMovements);
+  }
+  if (Array.isArray(state.dishes)) {
+    state.dishes.forEach(savedD => {
+      let target = dishes.find(d => d.id === savedD.id);
+      if (!target && savedD.isCustom) {
+        target = {
+          id: savedD.id,
+          no: savedD.no || (dishes.length + 1),
+          branch: savedD.branch || "Төв",
+          name: savedD.name || "Шинэ хоол",
+          sellPrice: Number(savedD.sellPrice) || 0,
+          defaultSellPrice: Number(savedD.sellPrice) || 0,
+          defaultPortz: 0,
+          portz: Number(savedD.portz) || 0,
+          items: [],
+          defaultItems: [],
+          gramOutput: 0,
+          unitMatCost: 0,
+          unitOverhead: 0,
+          unitTotalCost: 0,
+          isCustom: true
+        };
+        dishes.push(target);
+      }
+      if (target) {
+        if (savedD.branch && target.isCustom) target.branch = savedD.branch;
+        if (savedD.name && target.isCustom) target.name = savedD.name;
+        if (savedD.sellPrice !== undefined) target.sellPrice = Number(savedD.sellPrice) || 0;
+        if (savedD.portz !== undefined) target.portz = Number(savedD.portz) || 0;
+        if (Array.isArray(savedD.items)) {
+          target.items = savedD.items.map(it => {
+            const ingId = Number(it.ingId);
+            const ingUnit = ings[ingId] ? ings[ingId].unit : normalizeIngUnit(it.unit);
+            return {
+              ingId: ingId,
+              qty: Number(it.qty) || 0,
+              unit: getSmallUnitLabel(ingUnit)
+            };
+          });
+        }
+      }
+    });
+  }
+  if (Array.isArray(state.unmatchedRows)) {
+    unmatchedRows = state.unmatchedRows;
+  }
+  if (Array.isArray(state.savedSnapshots)) {
+    savedSnapshots = state.savedSnapshots;
+    activeSnapshotId = state.activeSnapshotId || "";
+    if (activeSnapshotId) {
+      const snap = savedSnapshots.find(s => s.id === activeSnapshotId);
+      if (snap) {
+        applyPortzMapToDishes(snap.portzMap);
+        if (snap.ingMovements) applyIngMovementMap(snap.ingMovements);
+      } else {
+        activeSnapshotId = "";
+      }
+    }
+  } else {
+    const map = buildCurrentPortzMap();
+    const tot = Object.values(map).reduce((a, b) => a + b, 0);
+    if (tot > 0) {
+      createNewSnapshot(`Өмнөх хадгалсан түүвэр (${formatDateTimeShort(state.savedAt)})`, map, unmatchedRows, state.ingMovements || {});
+    }
+  }
+  refreshIngUsageCounts();
+  updateBranchFilterOptions();
+  renderHistoryUI();
+  return true;
+}
+
+function loadStateFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (!raw) {
+      refreshIngUsageCounts();
+      updateBranchFilterOptions();
+      renderHistoryUI();
+      return;
+    }
+    const parsed = JSON.parse(raw);
+    if (applySavedState(parsed)) {
+      const dateStr = formatDateTimeShort(parsed.savedAt);
+      const activeSnap = savedSnapshots.find(s => s.id === activeSnapshotId);
+      document.getElementById("importStatus").innerHTML = `<div class="alert alert-info">
+        <span>💾 Өмнө хадгалсан ${savedSnapshots.length} түүвэр сэргээгдлээ ${activeSnap ? `— идэвхтэй: <strong>«${activeSnap.name}»</strong>` : ""} ${dateStr ? `(${dateStr})` : ""}.</span>
+      </div>`;
+    }
+  } catch (e) {
+    console.error("LocalStorage load error:", e);
+    refreshIngUsageCounts();
+    updateBranchFilterOptions();
+    renderHistoryUI();
+  }
+}
+
+function exportBackupFile() {
+  const state = getSerializableState();
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const today = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `Hoolnii_Ortog_Buh_Tuuh_${today}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function importBackupFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (applySavedState(parsed)) {
+        renderUnmatchedTable();
+        recalculateAll();
+        document.getElementById("importStatus").innerHTML = `<div class="alert alert-success">
+          <span>✅ <strong>${file.name}</strong> нөөц файлаас таны бүх түүх (${savedSnapshots.length} түүвэр), шинэ хоол, үнэ, орцын өгөгдөл сэргээгдлээ!</span>
+        </div>`;
+      } else {
+        alert("Буруу форматтай нөөц файл байна.");
+      }
+    } catch (err) {
+      alert("Нөөц файл уншихад алдаа гарлаа: " + err.message);
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = "";
+}
+
+function resetAllSavedData() {
+  if (!confirm("Хөтөч дээр хадгалагдсан БҮХ түүврийн түүх, гараар нэмсэн хоол, үнэ, орцын өөрчлөлтийг устгаж, програмыг анхны төлөвт оруулах уу?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(LEGACY_STORAGE_KEY);
+  ings = DB.ings.map((x, idx) => ({
+    id: idx,
+    name: x[0],
+    unit: normalizeIngUnit(x[1]),
+    price: Number(x[2]) || 0,
+    begQty: 0,
+    inQty: 0,
+    usageCount: 0,
+    isCustom: false
+  }));
+  dishes = DB.dishes.map((d, idx) => {
+    const items = d[5].map(it => ({
+      ingId: it[0],
+      qty: Number(it[1]) || 0,
+      unit: getSmallUnitLabel(ings[it[0]] ? ings[it[0]].unit : normalizeIngUnit(it[2]))
+    }));
+    return {
+      id: idx,
+      no: d[0],
+      branch: d[1],
+      name: d[2],
+      sellPrice: Number(d[3]) || 0,
+      defaultSellPrice: Number(d[3]) || 0,
+      defaultPortz: Number(d[4]) || 0,
+      portz: 0,
+      items: items,
+      defaultItems: JSON.parse(JSON.stringify(items)),
+      gramOutput: 0,
+      unitMatCost: 0,
+      unitOverhead: 0,
+      unitTotalCost: 0,
+      isCustom: false
+    };
+  });
+  unmatchedRows = [];
+  savedSnapshots = [];
+  activeSnapshotId = "";
+  document.getElementById("overheadPct").value = 60;
+  refreshIngUsageCounts();
+  updateBranchFilterOptions();
+  renderUnmatchedTable();
+  renderHistoryUI();
+  recalculateAll(false);
+  document.getElementById("importStatus").innerHTML = `<div class="alert alert-warn"><span>🗑️ Хадгалсан бүх түүх цэвэрлэгдэж, програм анхны төлөвт орлоо.</span></div>`;
+  showSaveIndicator("💾 Цэвэрлэгдсэн");
+}
+
+// --- CORE CALCULATIONS ---
+function fmt(num, dec = 0) {
+  if (num === null || num === undefined || isNaN(num)) return "0";
+  return Number(num).toLocaleString("en-US", {
+    minimumFractionDigits: dec,
+    maximumFractionDigits: dec
+  });
+}
+
+function normalizeStr(s) {
+  if (!s) return "";
+  return String(s)
+    .toLowerCase()
+    .replace(/ї/g, "ү")
+    .replace(/є/g, "ө")
+    .replace(/[^a-zа-яөүё0-9]/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function recalculateAll(shouldSave = true) {
+  const overheadRate = (parseFloat(document.getElementById("overheadPct").value) || 0) / 100;
+  document.getElementById("kpiOverheadLabel").textContent = (overheadRate * 100).toFixed(0) + "%";
+
+  const ingTotals = new Array(ings.length).fill(0);
+
+  let totPortz = 0;
+  let activeDishesCount = 0;
+  let totMatCost = 0;
+  let totOverheadCost = 0;
+  let totTotalCost = 0;
+  let totSales = 0;
+
+  dishes.forEach(d => {
+    let gramSum = 0;
+    let matCost = 0;
+    d.items.forEach(it => {
+      const ing = ings[it.ingId];
+      const uPrice = ing ? ing.price : 0;
+      const ingUnit = ing ? ing.unit : normalizeIngUnit(it.unit);
+      it.unit = getSmallUnitLabel(ingUnit);
+
+      if (ingUnit === "ш") {
+        matCost += it.qty * uPrice;
+      } else {
+        gramSum += it.qty;
+        matCost += (it.qty / 1000) * uPrice;
+      }
+      if (d.portz > 0 && ingTotals[it.ingId] !== undefined) {
+        ingTotals[it.ingId] += it.qty * d.portz;
+      }
+    });
+
+    d.gramOutput = gramSum;
+    d.unitMatCost = matCost;
+    d.unitOverhead = matCost * overheadRate;
+    d.unitTotalCost = d.unitMatCost + d.unitOverhead;
+
+    if (d.portz > 0) {
+      totPortz += d.portz;
+      activeDishesCount++;
+      totMatCost += d.unitMatCost * d.portz;
+      totOverheadCost += d.unitOverhead * d.portz;
+      totTotalCost += d.unitTotalCost * d.portz;
+      totSales += d.sellPrice * d.portz;
+    }
+  });
+
+  aggIngredients = ings.map((ing, idx) => {
+    const rawQty = ingTotals[idx] || 0;
+    const isPiece = ing.unit === "ш";
+    const standardQty = isPiece ? rawQty : rawQty / 1000;
+    const cost = standardQty * ing.price;
+
+    const begQty = Number(ing.begQty) || 0;
+    const inQty = Number(ing.inQty) || 0;
+    const endQty = begQty + inQty - standardQty;
+
+    const begCost = begQty * ing.price;
+    const inCost = inQty * ing.price;
+    const endCost = endQty * ing.price;
+
+    return {
+      ...ing,
+      rawQty,
+      standardQty,
+      cost,
+      begQty,
+      inQty,
+      endQty,
+      begCost,
+      inCost,
+      endCost
+    };
+  });
+
+  const activeIngCount = aggIngredients.filter(x => x.rawQty > 0 || x.begQty > 0 || x.inQty > 0).length;
+
+  document.getElementById("kpiPortz").textContent = fmt(totPortz);
+  document.getElementById("kpiActiveDishes").textContent = `${activeDishesCount} төрлийн хоол сонгогдсон`;
+  document.getElementById("kpiMatCost").textContent = fmt(totMatCost, 0) + " ₮";
+  document.getElementById("kpiOverheadCost").textContent = fmt(totOverheadCost, 0) + " ₮";
+  document.getElementById("kpiTotalCost").textContent = fmt(totTotalCost, 0) + " ₮";
+  document.getElementById("kpiSales").textContent = fmt(totSales, 0) + " ₮";
+  const profit = totSales - totTotalCost;
+  document.getElementById("kpiProfit").textContent = `Зөрүү (Борлуулалт - Өртөг): ${fmt(profit, 0)} ₮`;
+
+  document.getElementById("badgeIngs").textContent = activeIngCount;
+  document.getElementById("badgeAllIngs").textContent = ings.length;
+
+  if (shouldSave) {
+    saveStateToStorage();
+    renderHistoryUI();
+  }
+  renderCurrentTab();
+}
+
+function getFilteredDishes() {
+  const br = document.getElementById("branchFilter").value;
+  const onlyAct = document.getElementById("onlyActiveFilter").value;
+  const q = normalizeStr(document.getElementById("searchDish").value);
+
+  return dishes.filter(d => {
+    if (br !== "ALL" && d.branch !== br) return false;
+    if (onlyAct === "ACTIVE" && d.portz <= 0) return false;
+    if (q && !normalizeStr(d.name).includes(q)) return false;
+    return true;
+  });
+}
+
+function renderDishesTable() {
+  const list = getFilteredDishes();
+  document.getElementById("badgeDishes").textContent = list.length;
+
+  const tbody = document.getElementById("dishesTbody");
+  let html = "";
+
+  let sumPortz = 0, sumMat = 0, sumTot = 0, sumSales = 0;
+
+  list.forEach(d => {
+    const rowMat = d.unitMatCost * d.portz;
+    const rowTot = d.unitTotalCost * d.portz;
+    const rowSales = d.sellPrice * d.portz;
+
+    sumPortz += d.portz;
+    sumMat += rowMat;
+    sumTot += rowTot;
+    sumSales += rowSales;
+
+    const brClass = d.branch === "ЛПЦ" ? "br-lpts" : (d.branch === "Төв" ? "br-tov" : (d.branch === "Ресторан" ? "br-rest" : "br-custom"));
+    const customBadge = d.isCustom ? `<span class="custom-tag">Шинэ</span>` : "";
+    const delBtn = d.isCustom ? ` <button class="btn btn-sm btn-danger-outline" style="padding:4px 7px;" title="Устгах" onclick="deleteCustomDish(${d.id})">🗑️</button>` : "";
+
+    html += `<tr class="${d.portz > 0 ? 'has-qty' : ''}">
+      <td class="center">${d.no}</td>
+      <td class="center"><span class="branch-pill ${brClass}">${d.branch}</span></td>
+      <td style="font-weight:600;">${d.name}${customBadge}</td>
+      <td class="num">${fmt(d.gramOutput, 0)}</td>
+      <td class="num">${fmt(d.unitMatCost, 1)}</td>
+      <td class="num">${fmt(d.unitOverhead, 1)}</td>
+      <td class="num" style="font-weight:700; color:#0f766e;">${fmt(d.unitTotalCost, 1)}</td>
+      <td class="num">
+        <input type="number" class="price-input" value="${d.sellPrice}" min="0" step="100"
+          onchange="updateDishSellPrice(${d.id}, this.value)">
+      </td>
+      <td class="num">
+        <input type="number" class="qty-input" value="${d.portz}" min="0" step="1"
+          onchange="updateDishPortz(${d.id}, this.value)">
+      </td>
+      <td class="num">${fmt(rowMat, 0)}</td>
+      <td class="num" style="font-weight:700;">${fmt(rowTot, 0)}</td>
+      <td class="num">${fmt(rowSales, 0)}</td>
+      <td class="center" style="white-space:nowrap;">
+        <button class="btn btn-sm btn-outline" onclick="openRecipeModal(${d.id})">Орц (${d.items.length})</button>${delBtn}
+      </td>
+    </tr>`;
+  });
+
+  tbody.innerHTML = html || `<tr><td colspan="13" class="center" style="padding:24px; color:#64748b;">Хайлтад тохирох хоол олдсонгүй.</td></tr>`;
+
+  document.getElementById("dishesTfoot").innerHTML = `<tr>
+    <td colspan="8" style="text-align:right;">ШҮҮГДСЭН НИЙТ ДҮН (${list.length} хоол):</td>
+    <td class="num">${fmt(sumPortz)}</td>
+    <td class="num">${fmt(sumMat, 0)} ₮</td>
+    <td class="num" style="color:#0f766e;">${fmt(sumTot, 0)} ₮</td>
+    <td class="num">${fmt(sumSales, 0)} ₮</td>
+    <td></td>
+  </tr>`;
+}
+
+function updateIngBegQty(id, val) {
+  if (ings[id]) {
+    ings[id].begQty = Math.max(0, parseFloat(val) || 0);
+    recalculateAll();
+  }
+}
+
+function updateIngInQty(id, val) {
+  if (ings[id]) {
+    ings[id].inQty = Math.max(0, parseFloat(val) || 0);
+    recalculateAll();
+  }
+}
+
+function clearIngMovements() {
+  if (!confirm("Бүх түүхий эдийн эхний үлдэгдэл болон орлогын тоог 0 болгох уу?")) return;
+  ings.forEach(ing => {
+    ing.begQty = 0;
+    ing.inQty = 0;
+  });
+  recalculateAll();
+}
+
+function renderIngReportTable() {
+  const q = normalizeStr(document.getElementById("searchIngReport").value);
+  const hideZero = document.getElementById("hideZeroIng").checked;
+
+  const totalCostAll = aggIngredients.reduce((acc, x) => acc + x.cost, 0);
+
+  let list = aggIngredients.filter(x => {
+    const hasActivity = x.rawQty > 0 || x.begQty > 0 || x.inQty > 0;
+    if (hideZero && !hasActivity) return false;
+    if (q && !normalizeStr(x.name).includes(q)) return false;
+    return true;
+  });
+
+  list.sort((a, b) => (b.cost - a.cost) || (b.inCost - a.inCost) || (b.rawQty - a.rawQty));
+
+  const tbody = document.getElementById("ingReportTbody");
+  let html = "";
+  let sumBegCost = 0;
+  let sumInCost = 0;
+  let sumOutCost = 0;
+  let sumEndCost = 0;
+
+  list.forEach((item, idx) => {
+    sumBegCost += item.begCost;
+    sumInCost += item.inCost;
+    sumOutCost += item.cost;
+    sumEndCost += item.endCost;
+
+    const share = totalCostAll > 0 ? (item.cost / totalCostAll) * 100 : 0;
+    const isPiece = item.unit === "ш";
+    const smallUnit = getSmallUnitLabel(item.unit);
+    const stdUnitShort = item.unit === "ш" ? "ш" : (item.unit === "л" ? "литр" : "кг");
+    const dec = isPiece ? 0 : 3;
+    const stepVal = isPiece ? "1" : "0.01";
+    const isNeg = item.endQty < -0.0001;
+
+    html += `<tr class="${isNeg ? 'neg-bal' : ''}">
+      <td class="center">${idx + 1}</td>
+      <td style="font-weight:600;">${item.name}</td>
+      <td class="center">
+        <select class="unit-select" onchange="updateIngUnit(${item.id}, this.value)">
+          <option value="ш" ${item.unit === "ш" ? "selected" : ""}>ширхэг</option>
+          <option value="кг" ${item.unit === "кг" ? "selected" : ""}>кг</option>
+          <option value="л" ${item.unit === "л" ? "selected" : ""}>литр</option>
+        </select>
+      </td>
+      <td class="num">${fmt(item.price, 0)} ₮</td>
+      <td class="num">
+        <input type="number" class="qty-input" style="width:76px;" value="${item.begQty}" min="0" step="${stepVal}"
+          title="Эхний үлдэгдэл (${stdUnitShort})"
+          onchange="updateIngBegQty(${item.id}, this.value)">
+      </td>
+      <td class="num">
+        <input type="number" class="qty-input" style="width:76px; border-color:#6ee7b7; background:#f0fdf4;" value="${item.inQty}" min="0" step="${stepVal}"
+          title="Орлого (${stdUnitShort})"
+          onchange="updateIngInQty(${item.id}, this.value)">
+      </td>
+      <td class="num" style="color:#059669; font-weight:600;">${fmt(item.inCost, 0)} ₮</td>
+      <td class="num" style="color:#475569;">${fmt(item.rawQty, isPiece ? 0 : 1)} ${smallUnit}</td>
+      <td class="num" style="font-weight:700; color:#1e3a8a;">${fmt(item.standardQty, dec)} ${stdUnitShort}</td>
+      <td class="num" style="font-weight:700; color:#1e3a8a;">${fmt(item.cost, 0)} ₮</td>
+      <td class="num" style="font-weight:800; color:${isNeg ? '#b91c1c' : '#0f766e'};">${fmt(item.endQty, dec)} ${stdUnitShort}</td>
+      <td class="num" style="font-weight:800; color:${isNeg ? '#b91c1c' : '#0f766e'};">${fmt(item.endCost, 0)} ₮</td>
+      <td class="num">${share.toFixed(1)}%</td>
+    </tr>`;
+  });
+
+  tbody.innerHTML = html || `<tr><td colspan="13" class="center" style="padding:24px; color:#64748b;">Хөдөлгөөнтэй түүхий эд алга. Бүх түүхий эдийг харах бол дээрх «Зөвхөн хөдөлгөөнтэй / үлдэгдэлтэй» сонголтыг болиулна уу.</td></tr>`;
+
+  document.getElementById("invKpiBeg").textContent = fmt(sumBegCost, 0) + " ₮";
+  document.getElementById("invKpiIn").textContent = fmt(sumInCost, 0) + " ₮";
+  document.getElementById("invKpiOut").textContent = fmt(sumOutCost, 0) + " ₮";
+  const endEl = document.getElementById("invKpiEnd");
+  endEl.textContent = fmt(sumEndCost, 0) + " ₮";
+  endEl.style.color = sumEndCost < 0 ? "#b91c1c" : "#0f766e";
+
+  document.getElementById("ingReportTfoot").innerHTML = `
+    <tr>
+      <td colspan="6" style="text-align:right; color:#059669;">НИЙТ ОРЛОГО:</td>
+      <td class="num" style="color:#059669;">${fmt(sumInCost, 0)} ₮</td>
+      <td colspan="2" style="text-align:right; color:#1e3a8a;">НИЙТ ЗАРЛАГА:</td>
+      <td class="num" style="color:#1e3a8a;">${fmt(sumOutCost, 0)} ₮</td>
+      <td style="text-align:right; color:${sumEndCost < 0 ? '#b91c1c' : '#0f766e'};">ЭЦСИЙН ҮЛДЭГДЭЛ:</td>
+      <td class="num" style="color:${sumEndCost < 0 ? '#b91c1c' : '#0f766e'};">${fmt(sumEndCost, 0)} ₮</td>
+      <td class="num">100.0%</td>
+    </tr>
+    <tr class="summary-highlight">
+      <td colspan="11" style="text-align:right;">НИЙТ ЭХНИЙ ҮЛДЭГДЭЛ (${fmt(sumBegCost, 0)} ₮) + НИЙТ ОРЛОГО (${fmt(sumInCost, 0)} ₮) − НИЙТ ЗАРЛАГА (${fmt(sumOutCost, 0)} ₮) = ЭЦСИЙН ҮЛДЭГДЭЛ:</td>
+      <td class="num" style="font-size:14px; color:${sumEndCost < 0 ? '#b91c1c' : '#0f766e'};">${fmt(sumEndCost, 0)} ₮</td>
+      <td></td>
+    </tr>
+  `;
+}
+
+function renderPricesTable() {
+  const q = normalizeStr(document.getElementById("searchPriceIng").value);
+  const onlyZero = document.getElementById("onlyZeroPrice").checked;
+
+  const list = ings.filter(x => {
+    if (onlyZero && x.price > 0) return false;
+    if (q && !normalizeStr(x.name).includes(q)) return false;
+    return true;
+  });
+
+  const tbody = document.getElementById("pricesTbody");
+  tbody.innerHTML = list.map((x, idx) => {
+    const customBadge = x.isCustom ? `<span class="custom-tag">Шинэ</span>` : "";
+    const delBtn = x.isCustom
+      ? `<button class="btn btn-sm btn-danger-outline" onclick="deleteCustomIngredient(${x.id})">🗑️ Устгах</button>`
+      : `<span style="color:#94a3b8; font-size:12px;">Үндсэн</span>`;
+    return `<tr>
+      <td class="center">${idx + 1}</td>
+      <td style="font-weight:600;">${x.name}${customBadge}</td>
+      <td class="center">
+        <select class="unit-select" onchange="updateIngUnit(${x.id}, this.value)">
+          <option value="ш" ${x.unit === "ш" ? "selected" : ""}>ширхэг</option>
+          <option value="кг" ${x.unit === "кг" ? "selected" : ""}>кг</option>
+          <option value="л" ${x.unit === "л" ? "selected" : ""}>литр</option>
+        </select>
+      </td>
+      <td class="num">
+        <input type="number" class="price-input" style="width:110px; ${x.price === 0 ? 'border-color:#f59e0b; background:#fffbeb;' : ''}"
+          value="${x.price}" min="0" step="100" onchange="updateIngPrice(${x.id}, this.value)">
+      </td>
+      <td class="center">${x.usageCount} хоол</td>
+      <td class="center">${delBtn}</td>
+    </tr>`;
+  }).join("");
+}
+
+function renderUnmatchedTable() {
+  const btn = document.getElementById("tabUnmatchedBtn");
+  const badge = document.getElementById("badgeUnmatched");
+  if (unmatchedRows.length === 0) {
+    btn.style.display = "none";
+    return;
+  }
+  btn.style.display = "inline-flex";
+  badge.textContent = unmatchedRows.length;
+
+  const optionsHtml = dishes.map(d => `<option value="${d.id}">[${d.branch}] ${d.name}</option>`).join("");
+
+  const tbody = document.getElementById("unmatchedTbody");
+  tbody.innerHTML = unmatchedRows.map((u, idx) => `<tr>
+    <td>Мөр ${u.rowNum}</td>
+    <td style="font-weight:700; color:#991b1b;">${u.rawName}</td>
+    <td>${u.rawBranch || "-"}</td>
+    <td class="num" style="font-weight:700;">${fmt(u.qty)}</td>
+    <td>
+      <select id="mapSelect_${idx}" style="padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; max-width:300px;">
+        <option value="">-- Харгалзах хоолыг сонгох --</option>
+        ${optionsHtml}
+      </select>
+    </td>
+    <td class="center" style="white-space:nowrap;">
+      <button class="btn btn-sm btn-primary" onclick="applyManualMap(${idx})">Нэмэх</button>
+      <button class="btn btn-sm btn-success" onclick="openNewDishModal('${String(u.rawName).replace(/'/g, "\\'")}', '${String(u.rawBranch || "").replace(/'/g, "\\'")}', ${idx})">+ Шинэ хоол</button>
+      <button class="btn btn-sm btn-outline" onclick="dismissUnmatched(${idx})">Алгасах</button>
+    </td>
+  </tr>`).join("");
+}
+
+function applyManualMap(idx) {
+  const sel = document.getElementById("mapSelect_" + idx);
+  const dishId = parseInt(sel.value, 10);
+  if (isNaN(dishId)) {
+    alert("Эхлээд жагсаалтаас харгалзах хоолыг сонгоно уу.");
+    return;
+  }
+  const u = unmatchedRows[idx];
+  const dish = dishes.find(d => d.id === dishId);
+  if (dish) {
+    dish.portz += u.qty;
+    if (u.sellPrice > 0 && dish.sellPrice === 0) dish.sellPrice = u.sellPrice;
+  }
+  unmatchedRows.splice(idx, 1);
+  renderUnmatchedTable();
+  recalculateAll();
+}
+
+function dismissUnmatched(idx) {
+  unmatchedRows.splice(idx, 1);
+  renderUnmatchedTable();
+  saveStateToStorage();
+}
+
+function updateDishPortz(id, val) {
+  const d = dishes.find(x => x.id === id);
+  if (d) {
+    d.portz = Math.max(0, parseFloat(val) || 0);
+    recalculateAll();
+  }
+}
+
+function updateDishSellPrice(id, val) {
+  const d = dishes.find(x => x.id === id);
+  if (d) {
+    d.sellPrice = Math.max(0, parseFloat(val) || 0);
+    recalculateAll();
+  }
+}
+
+function updateIngPrice(id, val) {
+  if (ings[id]) {
+    ings[id].price = Math.max(0, parseFloat(val) || 0);
+    recalculateAll();
+  }
+}
+
+function updateIngUnit(id, newUnit) {
+  if (!ings[id]) return;
+  const normalized = normalizeIngUnit(newUnit);
+  ings[id].unit = normalized;
+  const smallLabel = getSmallUnitLabel(normalized);
+  dishes.forEach(d => {
+    d.items.forEach(it => {
+      if (it.ingId === id) {
+        it.unit = smallLabel;
+      }
+    });
+  });
+  recalculateAll();
+}
+
+function resetDefaultPrices() {
+  ings.forEach((x, idx) => {
+    if (!x.isCustom && defaultIngPrices[idx] !== undefined) {
+      x.price = defaultIngPrices[idx];
+      x.unit = defaultIngUnits[idx];
+    }
+  });
+  dishes.forEach(d => {
+    d.items.forEach(it => {
+      if (ings[it.ingId]) it.unit = getSmallUnitLabel(ings[it.ingId].unit);
+    });
+  });
+  recalculateAll();
+}
+
+function loadSavedSampleCounts() {
+  dishes.forEach(d => {
+    d.portz = d.defaultPortz;
+    if (d.sellPrice === 0 && d.defaultSellPrice > 0) d.sellPrice = d.defaultSellPrice;
+  });
+  unmatchedRows = [];
+  const sampleMap = buildCurrentPortzMap();
+  createNewSnapshot(`Жишээ түүвэр (${formatDateTimeShort(new Date().toISOString())})`, sampleMap, []);
+  renderUnmatchedTable();
+  document.getElementById("importStatus").innerHTML = `<div class="alert alert-success"><span>✅ Жишээ түүврийн порцын тоонуудыг ачаалж, түүхэнд хадгаллаа.</span></div>`;
+  recalculateAll();
+}
+
+function clearAllCounts() {
+  dishes.forEach(d => { d.portz = 0; });
+  unmatchedRows = [];
+  document.getElementById("importStatus").innerHTML = "";
+  renderUnmatchedTable();
+  recalculateAll();
+}
+
+// --- RECIPE MODAL (VIEW, EDIT, ADD INGREDIENT, RESET) ---
+function openRecipeModal(id) {
+  currentEditingDishId = id;
+  const d = dishes.find(x => x.id === id);
+  if (!d) return;
+  document.getElementById("modalTitle").textContent = `[${d.branch}] ${d.name} — 1 порцын орц норм (Засах боломжтой)`;
+  renderModalBodyContent();
+  document.getElementById("recipeModal").classList.add("open");
+}
+
+function renderModalBodyContent() {
+  const d = dishes.find(x => x.id === currentEditingDishId);
+  if (!d) return;
+
+  let rowsHtml = "";
+  let totalGr = 0;
+  let totalMat = 0;
+
+  d.items.forEach((it, idx) => {
+    const ing = ings[it.ingId];
+    const uPrice = ing ? ing.price : 0;
+    const ingUnit = ing ? ing.unit : "кг";
+    const smallUnit = getSmallUnitLabel(ingUnit);
+    const cost = ingUnit === "ш" ? it.qty * uPrice : (it.qty / 1000) * uPrice;
+    if (ingUnit !== "ш") totalGr += it.qty;
+    totalMat += cost;
+
+    rowsHtml += `<tr>
+      <td class="center">${idx + 1}</td>
+      <td style="font-weight:600;">${ing ? ing.name : "-"}</td>
+      <td class="center">${getUnitDisplayLabel(ingUnit)} (${smallUnit})</td>
+      <td class="num">
+        <input type="number" class="qty-input" style="width:82px;" value="${it.qty}" min="0" step="0.1"
+          onchange="updateRecipeItemQty(${d.id}, ${idx}, this.value)">
+      </td>
+      <td class="num">${fmt(uPrice, 0)} ₮</td>
+      <td class="num" style="font-weight:700;">${fmt(cost, 1)} ₮</td>
+      <td class="center">
+        <button class="btn btn-sm btn-danger-outline" style="padding:3px 7px;" title="Орцноос хасах" onclick="removeRecipeItem(${d.id}, ${idx})">✕</button>
+      </td>
+    </tr>`;
+  });
+
+  if (d.items.length === 0) {
+    rowsHtml = `<tr><td colspan="7" class="center" style="padding:18px; color:#64748b;">Энэ хоолонд бүртгэгдсэн орц одоогоор алга. Доорх хэсгээс орц нэмнэ үү.</td></tr>`;
+  }
+
+  const ingOptions = ings.map(ing => `<option value="${ing.id}">${ing.name} (${getUnitDisplayLabel(ing.unit)} / ${getSmallUnitLabel(ing.unit)})</option>`).join("");
+
+  document.getElementById("modalBody").innerHTML = `
+    <div style="display:flex; gap:14px; flex-wrap:wrap; margin-bottom:12px; background:#f8fafc; padding:10px 12px; border-radius:8px; border:1px solid #e2e8f0; align-items:center; justify-content:space-between;">
+      <div style="display:flex; gap:14px; flex-wrap:wrap;">
+        <div><strong>Гарц:</strong> ${fmt(totalGr, 0)} гр</div>
+        <div><strong>1 порц материал:</strong> ${fmt(totalMat, 1)} ₮</div>
+        <div><strong>Нэмэгдэл зардал:</strong> ${fmt(d.unitOverhead, 1)} ₮</div>
+        <div><strong>1 порц өртөг:</strong> <span style="color:#0f766e; font-weight:800;">${fmt(d.unitTotalCost, 1)} ₮</span></div>
+      </div>
+      <button class="btn btn-sm btn-outline" onclick="resetDishRecipe(${d.id})" title="Энэ хоолны орцыг анхны утга руу буцаах">↺ Анхны орц сэргээх</button>
+    </div>
+
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; background:#eff6ff; padding:10px; border-radius:8px; border:1px solid #bfdbfe;">
+      <select id="addRecipeIngSelect" style="flex:1; min-width:200px; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+        ${ingOptions}
+      </select>
+      <input type="number" id="addRecipeQtyInput" placeholder="Орц (гр / мл / ш)" min="0" step="0.1" style="width:155px; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+      <button class="btn btn-sm btn-primary" onclick="addRecipeItem(${d.id})">+ Орц нэмэх</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th class="center">№</th>
+          <th>Түүхий эд</th>
+          <th class="center">Нэгж</th>
+          <th class="num">Цэвэр орц</th>
+          <th class="num">Нэгж үнэ (₮)</th>
+          <th class="num">Дүн (₮)</th>
+          <th class="center">Устгах</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+  `;
+}
+
+function updateRecipeItemQty(dishId, itemIdx, val) {
+  const d = dishes.find(x => x.id === dishId);
+  if (!d || !d.items[itemIdx]) return;
+  d.items[itemIdx].qty = Math.max(0, parseFloat(val) || 0);
+  recalculateAll();
+  renderModalBodyContent();
+}
+
+function removeRecipeItem(dishId, itemIdx) {
+  const d = dishes.find(x => x.id === dishId);
+  if (!d) return;
+  d.items.splice(itemIdx, 1);
+  refreshIngUsageCounts();
+  recalculateAll();
+  renderModalBodyContent();
+}
+
+function addRecipeItem(dishId) {
+  const d = dishes.find(x => x.id === dishId);
+  if (!d) return;
+  const ingId = parseInt(document.getElementById("addRecipeIngSelect").value, 10);
+  const qty = parseFloat(document.getElementById("addRecipeQtyInput").value);
+  if (isNaN(qty) || qty <= 0) {
+    alert("Орцын хэмжээг 0-ээс их тоогоор оруулна уу.");
+    return;
+  }
+  const ing = ings[ingId];
+  const existing = d.items.find(it => it.ingId === ingId);
+  if (existing) {
+    existing.qty += qty;
+  } else {
+    d.items.push({
+      ingId: ingId,
+      qty: qty,
+      unit: getSmallUnitLabel(ing ? ing.unit : "кг")
+    });
+  }
+  refreshIngUsageCounts();
+  recalculateAll();
+  renderModalBodyContent();
+}
+
+function resetDishRecipe(dishId) {
+  const d = dishes.find(x => x.id === dishId);
+  if (!d) return;
+  d.items = JSON.parse(JSON.stringify(d.defaultItems));
+  d.items.forEach(it => {
+    if (ings[it.ingId]) it.unit = getSmallUnitLabel(ings[it.ingId].unit);
+  });
+  refreshIngUsageCounts();
+  recalculateAll();
+  renderModalBodyContent();
+}
+
+function closeRecipeModal() {
+  currentEditingDishId = null;
+  document.getElementById("recipeModal").classList.remove("open");
+}
+
+function switchTab(tabId, btnEl) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+  btnEl.classList.add("active");
+  document.getElementById(tabId).classList.add("active");
+  renderCurrentTab();
+}
+
+function renderCurrentTab() {
+  const activeTab = document.querySelector(".tab-pane.active").id;
+  if (activeTab === "tab-tuuver") renderDishesTable();
+  else if (activeTab === "tab-ingredients") renderIngReportTable();
+  else if (activeTab === "tab-prices") renderPricesTable();
+  else if (activeTab === "tab-unmatched") renderUnmatchedTable();
+}
+
+// --- DRAG & DROP & EXCEL PARSING ---
+const dropZone = document.getElementById("dropZone");
+dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.classList.add("dragover"); });
+dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+dropZone.addEventListener("drop", e => {
+  e.preventDefault();
+  dropZone.classList.remove("dragover");
+  if (e.dataTransfer.files.length) processExcelFile(e.dataTransfer.files[0]);
+});
+
+function handleFileUpload(e) {
+  if (e.target.files.length) processExcelFile(e.target.files[0]);
+  e.target.value = "";
+}
+
+function processExcelFile(file) {
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    try {
+      const data = new Uint8Array(evt.target.result);
+      const workbook = XLSX.read(data, { type: "array" });
+
+      let targetSheetName = workbook.SheetNames[0];
+      for (const sn of workbook.SheetNames) {
+        if (sn.toLowerCase().includes("түүвэр") || sn.toLowerCase().includes("tuuver") || sn.toLowerCase().includes("борлуулалт")) {
+          targetSheetName = sn;
+          break;
+        }
+      }
+
+      const sheet = workbook.Sheets[targetSheetName];
+      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+      parseImportedRows(rows, file.name, targetSheetName);
+    } catch (err) {
+      document.getElementById("importStatus").innerHTML = `<div class="alert alert-warn"><span>❌ Файл уншихад алдаа гарлаа: ${err.message}</span></div>`;
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function parseImportedRows(rows, fileName, sheetName) {
+  let headerRowIdx = -1;
+  let colName = -1, colQty = -1, colBranch = -1, colPrice = -1;
+
+  for (let r = 0; r < Math.min(rows.length, 25); r++) {
+    const row = rows[r].map(c => normalizeStr(c));
+    const idxN = row.findIndex(c => c.includes("хоолны нэр") || c === "нэр" || c.includes("бүтээгдэхүүн") || c.includes("бараа") || c.includes("цэс"));
+    const idxQ = row.findIndex(c => c.includes("порц") || c.includes("тоо хэмжээ") || c === "тоо" || c.includes("ширхэг") || c.includes("борлуулалт тоо") || c.includes("зарагдсан"));
+    if (idxN !== -1 && idxQ !== -1) {
+      headerRowIdx = r;
+      colName = idxN;
+      colQty = idxQ;
+      colBranch = row.findIndex(c => c.includes("салбар") || c.includes("хэсэг") || c.includes("тасаг"));
+      colPrice = row.findIndex(c => c.includes("худалдах") || c.includes("борлуулах үнэ") || c === "үнэ");
+      break;
+    }
+  }
+
+  if (headerRowIdx === -1) {
+    headerRowIdx = 0;
+    colName = 0;
+    colQty = 1;
+  }
+
+  const importModeRadio = document.querySelector('input[name="importActionMode"]:checked');
+  const isAppendMode = importModeRadio && importModeRadio.value === "append";
+
+  if (!isAppendMode) {
+    syncActiveSnapshotFromCurrent();
+    dishes.forEach(d => { d.portz = 0; });
+    ings.forEach(ing => { ing.begQty = 0; ing.inQty = 0; });
+    unmatchedRows = [];
+  }
+
+  const matchMode = document.getElementById("matchMode").value;
+  let matchedCount = 0;
+  let totalImportedPortz = 0;
+
+  for (let r = headerRowIdx + 1; r < rows.length; r++) {
+    const row = rows[r];
+    if (!row || row.length === 0) continue;
+
+    const rawName = String(row[colName] || "").trim();
+    const rawQty = parseFloat(String(row[colQty] || "0").replace(/,/g, ""));
+    if (!rawName || isNaN(rawQty) || rawQty <= 0) continue;
+
+    const normName = normalizeStr(rawName);
+    if (normName === "нийт" || normName === "нийт дүн" || normName === "дүн" || normName.startsWith("нийт ")) continue;
+
+    const rawBranch = colBranch !== -1 ? String(row[colBranch] || "").trim() : "";
+    const normBranch = normalizeStr(rawBranch);
+    const rawPrice = colPrice !== -1 ? parseFloat(String(row[colPrice] || "0").replace(/,/g, "")) : 0;
+
+    let candidates = dishes.filter(d => normalizeStr(d.name) === normName);
+
+    if (candidates.length === 0 && matchMode === "smart" && normName.length >= 3) {
+      candidates = dishes.filter(d => {
+        const dn = normalizeStr(d.name);
+        return dn.length >= 3 && (dn.includes(normName) || normName.includes(dn));
+      });
+    }
+
+    let chosen = null;
+    if (candidates.length === 1) {
+      chosen = candidates[0];
+    } else if (candidates.length > 1) {
+      if (normBranch) {
+        chosen = candidates.find(d => normalizeStr(d.branch).includes(normBranch) || normBranch.includes(normalizeStr(d.branch)));
+      }
+      if (!chosen) {
+        chosen = candidates.find(d => d.items.length > 0) || candidates[0];
+      }
+    }
+
+    if (chosen) {
+      chosen.portz += rawQty;
+      if (!isNaN(rawPrice) && rawPrice > 0) {
+        chosen.sellPrice = rawPrice;
+      }
+      matchedCount++;
+      totalImportedPortz += rawQty;
+    } else {
+      unmatchedRows.push({
+        rowNum: r + 1,
+        rawName,
+        rawBranch,
+        qty: rawQty,
+        sellPrice: isNaN(rawPrice) ? 0 : rawPrice
+      });
+    }
+  }
+
+  const cleanFileName = fileName.replace(/\.(xlsx|xls|csv)$/i, "");
+  if (!isAppendMode) {
+    const newMap = buildCurrentPortzMap();
+    createNewSnapshot(cleanFileName, newMap, unmatchedRows, {});
+  } else {
+    if (!activeSnapshotId) {
+      createNewSnapshot(`${cleanFileName} (Нэмэгдсэн)`, buildCurrentPortzMap(), unmatchedRows, buildCurrentIngMovementMap());
+    } else {
+      const snap = savedSnapshots.find(s => s.id === activeSnapshotId);
+      if (snap && !snap.name.includes(cleanFileName)) {
+        snap.name = `${snap.name} + ${cleanFileName}`;
+      }
+      syncActiveSnapshotFromCurrent();
+      renderHistoryUI();
+    }
+  }
+
+  renderUnmatchedTable();
+  recalculateAll();
+
+  const warnPart = unmatchedRows.length > 0
+    ? ` | <strong style="color:#b45309;">⚠️ ${unmatchedRows.length} мөр танигдсангүй</strong> («Танигдаагүй мөрүүд» таб дээр харна уу)`
+    : "";
+
+  const modeMsg = isAppendMode ? "Одоогийн түүвэр дээр нэмж тооцлоо" : "Шинэ түүвэр болгож хадгаллаа";
+
+  document.getElementById("importStatus").innerHTML = `<div class="alert alert-success">
+    <span>✅ <strong>${fileName}</strong> (${sheetName}): <strong>${modeMsg}</strong> — <strong>${matchedCount}</strong> төрлийн хоол (нийт <strong>${fmt(totalImportedPortz)}</strong> порц) амжилттай татагдлаа.${warnPart}</span>
+  </div>`;
+}
+
+// --- EXPORT TO EXCEL ---
+function downloadSampleTemplate() {
+  const wb = XLSX.utils.book_new();
+  const data = [
+    ["Салбар", "Хоолны нэр", "Худалдах үнэ", "Порцын тоо"]
+  ];
+  dishes.forEach(d => {
+    data.push([d.branch, d.name, d.sellPrice, 0]);
+  });
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  ws["!cols"] = [{ wch: 12 }, { wch: 42 }, { wch: 15 }, { wch: 15 }];
+  XLSX.utils.book_append_sheet(wb, ws, "Хоолны_түүвэр_загвар");
+  XLSX.writeFile(wb, "Hoolnii_Tuuver_Zagvar.xlsx");
+}
+
+function exportFullExcel() {
+  const wb = XLSX.utils.book_new();
+  const overheadPct = parseFloat(document.getElementById("overheadPct").value) || 0;
+  const activeSnap = savedSnapshots.find(s => s.id === activeSnapshotId);
+
+  // Sheet 1: Dish Costing Summary
+  const dishRows = [
+    ["ХООЛНЫ ӨРТӨГ, ОРЦ НОРМЫН ТООЦООНЫ ТАЙЛАН", "", "", "", "", "", "", "", "", "", "", ""],
+    ["Түүврийн нэр:", activeSnap ? activeSnap.name : "Түр ажлын талбар", "Нэмэгдэл зардал (%):", overheadPct + "%", "", "", "", "", "", "", "", ""],
+    [],
+    ["№", "Салбар", "Хоолны нэр", "Гарц (гр)", "1 порц материал (₮)", `Нэмэгдэл зардал ${overheadPct}% (₮)`, "1 порц нийт өртөг (₮)", "Худалдах үнэ (₮)", "Порцын тоо", "Нийт материал (₮)", "Нийт өөрийн өртөг (₮)", "Нийт борлуулалт (₮)"]
+  ];
+
+  let sPortz = 0, sMat = 0, sTot = 0, sSales = 0;
+  dishes.forEach(d => {
+    const rMat = d.unitMatCost * d.portz;
+    const rTot = d.unitTotalCost * d.portz;
+    const rSales = d.sellPrice * d.portz;
+    sPortz += d.portz;
+    sMat += rMat;
+    sTot += rTot;
+    sSales += rSales;
+    dishRows.push([
+      d.no, d.branch, d.name,
+      Math.round(d.gramOutput),
+      Number(d.unitMatCost.toFixed(2)),
+      Number(d.unitOverhead.toFixed(2)),
+      Number(d.unitTotalCost.toFixed(2)),
+      d.sellPrice,
+      d.portz,
+      Math.round(rMat),
+      Math.round(rTot),
+      Math.round(rSales)
+    ]);
+  });
+  dishRows.push(["", "", "НИЙТ ДҮН", "", "", "", "", "", sPortz, Math.round(sMat), Math.round(sTot), Math.round(sSales)]);
+
+  const ws1 = XLSX.utils.aoa_to_sheet(dishRows);
+  ws1["!cols"] = [
+    { wch: 6 }, { wch: 11 }, { wch: 38 }, { wch: 11 }, { wch: 16 },
+    { wch: 18 }, { wch: 17 }, { wch: 15 }, { wch: 13 }, { wch: 17 }, { wch: 18 }, { wch: 18 }
+  ];
+  XLSX.utils.book_append_sheet(wb, ws1, "Хоолны_өртөг_түүвэр");
+
+  // Sheet 2: Aggregated Raw Materials (With Beg, In, Out, End Balance)
+  const ingRows = [
+    ["НИЙТ ТҮҮХИЙ ЭДИЙН ОРЛОГО, ЗАРЛАГА, ЭЦСИЙН ҮЛДЭГДЛИЙН ТАЙЛАН"],
+    ["Түүврийн нэр:", activeSnap ? activeSnap.name : "Түр ажлын талбар"],
+    [],
+    ["№", "Түүхий эдийн нэр", "Нэгж", "Нэгж үнэ (₮)", "Эхний үлдэгдэл", "Орлого (тоо)", "Орлого дүн (₮)", "Зарлага (гр/мл/ш)", "Зарлага (кг/л/ш)", "Зарлага дүн (₮)", "Эцсийн үлдэгдэл", "Эцсийн үлдэгдэл (₮)"]
+  ];
+  let activeIngs = aggIngredients.filter(x => x.rawQty > 0 || x.begQty > 0 || x.inQty > 0).sort((a, b) => (b.cost - a.cost) || (b.inCost - a.inCost));
+  let totBegC = 0, totInC = 0, totOutC = 0, totEndC = 0;
+
+  activeIngs.forEach((x, i) => {
+    totBegC += x.begCost;
+    totInC += x.inCost;
+    totOutC += x.cost;
+    totEndC += x.endCost;
+    ingRows.push([
+      i + 1,
+      x.name,
+      getUnitDisplayLabel(x.unit),
+      x.price,
+      x.unit === "ш" ? Math.round(x.begQty) : Number(x.begQty.toFixed(3)),
+      x.unit === "ш" ? Math.round(x.inQty) : Number(x.inQty.toFixed(3)),
+      Math.round(x.inCost),
+      Number(x.rawQty.toFixed(2)),
+      x.unit === "ш" ? Math.round(x.standardQty) : Number(x.standardQty.toFixed(3)),
+      Math.round(x.cost),
+      x.unit === "ш" ? Math.round(x.endQty) : Number(x.endQty.toFixed(3)),
+      Math.round(x.endCost)
+    ]);
+  });
+
+  ingRows.push(["", "НИЙТ ОРЛОГО", "", "", "", "", Math.round(totInC), "", "", "", "", ""]);
+  ingRows.push(["", "НИЙТ ЗАРЛАГА", "", "", "", "", "", "", "", Math.round(totOutC), "", ""]);
+  ingRows.push(["", "НИЙТ ЭХНИЙ ҮЛДЭГДЭЛ", "", "", "", "", "", "", "", "", "", Math.round(totBegC)]);
+  ingRows.push(["", "НИЙТ ЭЦСИЙН ҮЛДЭГДЭЛ", "", "", "", "", "", "", "", "", "", Math.round(totEndC)]);
+
+  const ws2 = XLSX.utils.aoa_to_sheet(ingRows);
+  ws2["!cols"] = [
+    { wch: 6 }, { wch: 28 }, { wch: 10 }, { wch: 13 },
+    { wch: 15 }, { wch: 14 }, { wch: 16 },
+    { wch: 16 }, { wch: 16 }, { wch: 16 },
+    { wch: 16 }, { wch: 18 }
+  ];
+  XLSX.utils.book_append_sheet(wb, ws2, "Түүхий_эдийн_тайлан");
+
+  // Sheet 3: All Ingredient Prices
+  const priceRows = [
+    ["ТҮҮХИЙ ЭДИЙН НЭГЖ ҮНИЙН ЖАГСААЛТ"],
+    [],
+    ["№", "Түүхий эдийн нэр", "Хэмжих нэгж", "Нэгж үнэ (₮)"]
+  ];
+  ings.forEach((x, i) => {
+    priceRows.push([i + 1, x.name, getUnitDisplayLabel(x.unit), x.price]);
+  });
+  const ws3 = XLSX.utils.aoa_to_sheet(priceRows);
+  ws3["!cols"] = [{ wch: 6 }, { wch: 30 }, { wch: 12 }, { wch: 15 }];
+  XLSX.utils.book_append_sheet(wb, ws3, "Түүхий_эдийн_үнэ");
+
+  const safeName = activeSnap
+    ? activeSnap.name.replace(/[\\/:*?"<>|]/g, "_").slice(0, 40)
+    : new Date().toISOString().slice(0, 10);
+  XLSX.writeFile(wb, `Hoolnii_Ortog_Tailan_${safeName}.xlsx`);
+}
+
+// Initialize on load: restore saved state from localStorage
+loadStateFromStorage();
+recalculateAll(false);
+</script>
+</body>
+</html>
